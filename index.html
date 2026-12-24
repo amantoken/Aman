@@ -399,7 +399,7 @@
       position: fixed;
       inset: 0;
       z-index: 999;
-      background: rgba(5, 8, 20, 0.76);
+      background: rgba(5, 8, 20, 0.78);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       display: grid;
@@ -569,11 +569,11 @@
     <header>
       <div>
         <div class="brand-title">AMAN</div>
-        <div class="subhead" id="subhead">Network · Local / Cloud Sync</div>
+        <div class="subhead" id="subhead">Network · Local Save</div>
       </div>
       <div class="hdr-actions">
+        <button class="icon-btn" id="btn-gift" type="button" title="Lucky Gift Box">🎁</button>
         <button class="icon-btn" id="btn-share" type="button" title="Share invite link">🔗</button>
-        <button class="icon-btn" id="btn-status" type="button" title="Mining status">🔔</button>
       </div>
     </header>
 
@@ -642,7 +642,7 @@
           <b>Daily Check-In</b>
           <span class="pill" id="checkin-pill">+0.5 Token</span>
         </div>
-        <div style="font-size:0.8rem;color:var(--mute);margin-top:4px" id="checkin-desc">
+        <div style="font-size:0.8rem;color:var(--mute);margin-top:4px">
           Complete Day 1 to Day 7 in order. Missing a day resets streak back to Day 1.
         </div>
         <div class="streak-grid" id="streak-circles"></div>
@@ -656,7 +656,7 @@
           <span class="pill">+1 Token</span>
         </div>
         <div style="font-size:0.8rem;color:var(--mute);margin-top:6px;line-height:1.45">
-          Open the sponsor link and stay for <b>30 seconds</b>. Returning early cancels the reward. Unlimited replays available.
+          Open the sponsor link and stay on the ad tab for <b>30 seconds</b>. Once 30s completes, <b>+1 Token</b> is claimed automatically.
         </div>
         <button class="btn" id="watch-ad-btn" type="button" style="margin-top:12px">Watch Ad (+1 Token)</button>
       </div>
@@ -751,7 +751,7 @@
   <div class="overlay" id="auth-overlay" hidden>
     <div class="modal">
       <h2 style="margin:0;font-size:1.35rem">AMAN Network</h2>
-      <div style="font-size:0.84rem;color:var(--mute);margin-top:4px">Sign in or create an account to sync</div>
+      <div style="font-size:0.84rem;color:var(--mute);margin-top:4px">Sign in or create an account</div>
       <div class="tabs-mini">
         <button id="auth-tab-login" class="active" type="button">Sign In</button>
         <button id="auth-tab-signup" type="button">Sign Up</button>
@@ -772,7 +772,7 @@
         <button class="btn" id="auth-submit-btn" type="submit">Continue</button>
       </form>
       <div id="auth-error" style="color:#f87171;font-size:0.82rem;margin-top:10px;min-height:1.1em"></div>
-      <button class="btn btn-sec" id="auth-guest-btn" type="button" style="margin-top:8px">Continue Offline (Local Save)</button>
+      <button class="btn btn-sec" id="auth-close-btn" type="button" style="margin-top:6px">Close</button>
     </div>
   </div>
 
@@ -795,38 +795,19 @@
   <div class="blur-overlay" id="ad-blur-overlay" hidden>
     <div class="modal">
       <div style="font-size:1.8rem">⏳</div>
-      <h2 style="margin:6px 0 4px;font-size:1.35rem">Stay 30 Seconds</h2>
-      <div style="font-size:0.9rem;color:#e2e8f0">Stay on the sponsor page for 30s to earn <b>+1 Token</b>.</div>
-      <div dir="rtl" style="font-size:0.92rem;color:#93c5fd;margin-top:6px">30 سیکنڈ ایڈ پر رکیں، تب آپ کو <b>+1 Token</b> ملے گا۔</div>
+      <h2 style="margin:6px 0 4px;font-size:1.35rem">Stay 30 Seconds on Ad Tab</h2>
+      <div style="font-size:0.9rem;color:#e2e8f0">Please wait <b>30 seconds</b> on the ad tab. When 30s completes, <b>+1 Token</b> is claimed automatically.</div>
+      <div dir="rtl" style="font-size:0.92rem;color:#93c5fd;margin-top:6px">30 سیکنڈ ایڈ والے ٹیب پر انتظار کریں، 30 سیکنڈ پورے ہوتے ہی <b>+1 Token</b> خود بخود کلیم ہو جائے گا۔</div>
       <div class="ad-timer" id="ad-timer-val">30s</div>
       <div class="ad-bar"><i id="ad-bar-fill" style="width:100%"></i></div>
-      <div id="ad-status-note" style="font-size:0.8rem;color:var(--mute)">Do not return early or your reward will be cancelled.</div>
+      <div id="ad-status-note" style="font-size:0.8rem;color:var(--mute)">Live countdown running… Auto-claim at 0s.</div>
       <button class="btn btn-danger" id="ad-close-btn" type="button" style="margin-top:12px" hidden>Close</button>
     </div>
   </div>
 
   <div id="toast" hidden></div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      onAuthStateChanged,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      updateProfile,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    // Replace with your own Adsterra / Smart Link URL before production deployment.
+  <script>
     const AD_SMART_LINK = "https://example.com/smartlink";
 
     const SOCIAL_LINKS = {
@@ -847,7 +828,7 @@
         id: "youtube",
         label: "Open YouTube",
         bg: "#dc2626",
-        svg: '<path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.7 12 4.7 12 4.7s-5.8 0-7.6.5a2.8 2.8 0 0 0-2 2A29.5 29.5 0 0 0 2 12a29.5 29.5 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.8.5 7.6.5 7.6.5s5.8 0 7.6-.5a2.8 2.8 0 0 0 2-2A29.5 29.5 0 0 0 22 12a29.5 29.5 0 0 0-.4-4.8ZM10 15.2V8.8l5.4 3.2-5.4 3.2Z"/>'
+        svg: '<path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.7 12 4.7 12 4.7s-5.8 0-7.6.5a2.8 2.8 0 0 0-2 2A29.5 29.5 0 0 0 2 12a29.5 29.5 0 0 0 .4 4.8 2.8 29.5 0 0 0 2 2c1.8.5 7.6.5 7.6.5s5.8 0 7.6-.5a2.8 2.8 0 0 0 2-2A29.5 29.5 0 0 0 22 12a29.5 29.5 0 0 0-.4-4.8ZM10 15.2V8.8l5.4 3.2-5.4 3.2Z"/>'
       },
       {
         id: "x",
@@ -873,29 +854,7 @@
 
     const MINE_MS = 6 * 60 * 60 * 1000;
     const DAY_MS = 24 * 60 * 60 * 1000;
-    const LOCAL_KEY = "aman_network_state_v1";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCBQdhOaJOI_HSHZpWcKy-dHxZycO7mDJQ",
-      authDomain: "aman-token.firebaseapp.com",
-      projectId: "aman-token",
-      storageBucket: "aman-token.firebasestorage.app",
-      messagingSenderId: "1016188941784",
-      appId: "1:1016188941784:web:57aaa869ac8c176a126ead",
-      measurementId: "G-8189KN2NJ1"
-    };
-
-    let auth = null;
-    let db = null;
-    let firebaseReady = false;
-    try {
-      const app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      db = getFirestore(app);
-      firebaseReady = true;
-    } catch (err) {
-      console.warn("Firebase init fallback to localStorage:", err);
-    }
+    const LOCAL_KEY = "aman_network_preview_v1";
 
     const $ = (id) => document.getElementById(id);
     let toastTimer = null;
@@ -916,7 +875,7 @@
       return dayKey(ts - DAY_MS);
     }
 
-    function makeRefCode(seed = "") {
+    function makeRefCode(seed = "AMAN") {
       const base = (seed || "AMAN").replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 5) || "AMAN";
       const rand = Math.floor(1000 + Math.random() * 9000);
       return `${base}${rand}`;
@@ -939,14 +898,7 @@
       };
     }
 
-    let state = loadLocalState();
-    let currentUser = null;
-    let unsubDoc = null;
-    let authMode = "login";
-    let tipIndex = 0;
-    let pendingGiftAfterAuth = false;
-
-    function loadLocalState() {
+    function loadState() {
       try {
         const raw = localStorage.getItem(LOCAL_KEY);
         if (!raw) return defaultState();
@@ -956,25 +908,14 @@
       }
     }
 
-    function saveLocalState() {
-      try {
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
-      } catch {}
-    }
+    let state = loadState();
+    let tipIndex = 0;
+    let authMode = "login";
 
-    async function persistState(patch) {
+    function persistState(patch) {
       state = { ...state, ...patch };
-      saveLocalState();
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch {}
       renderAll();
-
-      if (firebaseReady && currentUser && db) {
-        try {
-          const ref = doc(db, "users", currentUser.uid);
-          await setDoc(ref, state, { merge: true });
-        } catch (err) {
-          console.warn("Firestore sync warning:", err);
-        }
-      }
     }
 
     function formatTokens(val) {
@@ -986,514 +927,369 @@
       const h = Math.floor(total / 3600);
       const m = Math.floor((total % 3600) / 60);
       const s = total % 60;
-      return `${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
-    function computeCheckinStreak() {
+    function renderMining() {
+      const now = Date.now();
+      const elapsed = state.lastMineAt ? now - state.lastMineAt : MINE_MS;
+      const active = state.lastMineAt > 0 && elapsed < MINE_MS;
+      const remaining = active ? MINE_MS - elapsed : 0;
+      const pct = active ? Math.max(0, Math.min(100, (remaining / MINE_MS) * 100)) : 0;
+
+      $("orb-ring").classList.toggle("mining", active);
+      $("orb-mine-btn").disabled = active;
+      $("orb-label").textContent = active ? formatHMS(remaining) : "START MINE";
+      $("orb-sub").textContent = active ? "Mining Active" : "+2 Tokens / 6h";
+
+      $("balance-val").textContent = formatTokens(state.tokens);
+      $("home-timer-text").textContent = active ? formatHMS(remaining) : "Ready";
+      $("mine-progress-fill").style.width = `${pct}%`;
+      $("mine-progress-text").textContent = active
+        ? `${pct.toFixed(1)}% · ${formatHMS(remaining)} left`
+        : "0% · Ready to Mine";
+
+      $("mine-tab-countdown").textContent = active ? formatHMS(remaining) : "Ready";
+      $("mine-tab-fill").style.width = `${pct}%`;
+      $("mine-tab-pct").textContent = active ? `${pct.toFixed(1)}%` : "0%";
+      $("mine-tab-btn").disabled = active;
+      $("mine-tab-btn").textContent = active ? `Mining (${formatHMS(remaining)})` : "Start 6h Mining (+2 Tokens)";
+
+      $("stat-cycles").textContent = String(state.cycles || 0);
+      $("stat-streak").textContent = `${state.checkinStreak || 0}d`;
+      $("stat-refs").textContent = String(state.referrals || 0);
+    }
+
+    function renderCheckin() {
       const today = dayKey();
       const yesterday = prevDayKey();
-      if (state.lastCheckinDay === today || state.lastCheckinDay === yesterday) {
-        return Math.min(7, Number(state.checkinStreak || 0));
-      }
-      return 0;
-    }
+      const alreadyToday = state.lastCheckinDay === today;
+      const streak = (state.lastCheckinDay === today || state.lastCheckinDay === yesterday)
+        ? (state.checkinStreak || 0)
+        : 0;
 
-    function renderCheckinUI() {
-      const today = dayKey();
-      const activeStreak = computeCheckinStreak();
-      const claimedToday = state.lastCheckinDay === today;
-      const completedCount = claimedToday ? Math.max(1, activeStreak) : activeStreak;
-
-      const wrap = $("streak-circles");
-      wrap.innerHTML = "";
+      const grid = $("streak-circles");
+      grid.innerHTML = "";
       for (let i = 1; i <= 7; i++) {
-        const isDone = i <= completedCount;
-        const isToday = !claimedToday && i === activeStreak + 1;
+        const done = i <= streak;
+        const isToday = !alreadyToday && i === (streak % 7) + 1;
         const div = document.createElement("div");
-        div.className = `day-circle${isDone ? " done" : ""}${isToday ? " today" : ""}`;
-        div.innerHTML = `<i>${isDone ? "✓" : i}</i><span>D${i}</span>`;
-        wrap.appendChild(div);
+        div.className = `day-circle${done ? " done" : ""}${isToday ? " today" : ""}`;
+        div.innerHTML = `<i>${done ? "✓" : i}</i><span>D${i}</span>`;
+        grid.appendChild(div);
       }
 
-      const btn = $("checkin-btn");
       const pill = $("checkin-pill");
-      if (claimedToday) {
-        btn.disabled = true;
-        btn.textContent = `Checked In Today (Day ${completedCount}/7)`;
+      const btn = $("checkin-btn");
+      if (alreadyToday) {
         pill.textContent = "Claimed";
-        pill.classList.add("done");
+        pill.className = "pill done";
+        btn.disabled = true;
+        btn.textContent = `Checked In Today (Day ${streak || 1})`;
       } else {
-        btn.disabled = false;
-        const nextDay = activeStreak + 1;
-        btn.textContent = `Claim Day ${nextDay} Check-In (+0.5 Token)`;
         pill.textContent = "+0.5 Token";
-        pill.classList.remove("done");
+        pill.className = "pill";
+        btn.disabled = false;
+        const nextDay = (streak % 7) + 1;
+        btn.textContent = `Claim Daily Check-In · Day ${nextDay} (+0.5 Token)`;
       }
     }
 
-    // 10s Social Verification Timers
-    const socialTimers = {};
-    function renderSocialTasks() {
+    function renderSocial() {
       const container = $("social-tasks-container");
       container.innerHTML = "";
-
       SOCIAL_META.forEach((item) => {
         const done = Boolean(state.socialDone && state.socialDone[item.id]);
-        const timer = socialTimers[item.id];
         const row = document.createElement("div");
         row.className = "social-row";
-
-        const brand = document.createElement("div");
-        brand.className = "social-brand";
-        brand.innerHTML = `
-          <div class="social-logo" style="background:${item.bg}">
-            <svg viewBox="0 0 24 24" aria-hidden="true">${item.svg}</svg>
+        row.innerHTML = `
+          <div class="social-brand">
+            <div class="social-logo" style="background:${item.bg}">
+              <svg viewBox="0 0 24 24">${item.svg}</svg>
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:0.9rem">${item.label}</div>
+              <div style="font-size:0.75rem;color:var(--mute)">${done ? "Completed · +1 Token" : "10s verify · +1 Token"}</div>
+            </div>
           </div>
-          <div>
-            <div style="font-weight:700;font-size:0.9rem">${item.label}</div>
-            <div style="font-size:0.74rem;color:var(--mute)">${done ? "Completed (+1 Token)" : "Reward: +1 Token"}</div>
-          </div>
+          <button class="btn btn-sm ${done ? "btn-ok" : ""}" data-social="${item.id}" ${done ? "disabled" : ""} type="button">
+            ${done ? "✓ Done" : "Verify"}
+          </button>
         `;
-
-        const actionBtn = document.createElement("button");
-        actionBtn.type = "button";
-        actionBtn.className = done ? "btn btn-ok btn-sm" : "btn btn-sec btn-sm";
-
-        if (done) {
-          actionBtn.disabled = true;
-          actionBtn.textContent = "✓ Claimed";
-        } else if (timer && timer.ready) {
-          actionBtn.textContent = "Verify +1";
-          actionBtn.onclick = async () => {
-            const nextDone = { ...(state.socialDone || {}), [item.id]: true };
-            await persistState({
-              tokens: Number(state.tokens || 0) + 1,
-              socialDone: nextDone
-            });
-            showToast(`${item.label} verified! +1 Token credited.`);
-          };
-        } else if (timer && timer.startedAt) {
-          const rem = Math.max(0, Math.ceil((10000 - (Date.now() - timer.startedAt)) / 1000));
-          actionBtn.disabled = true;
-          actionBtn.textContent = `${rem}s...`;
-        } else {
-          actionBtn.textContent = "Open & Verify";
-          actionBtn.onclick = () => {
-            const url = SOCIAL_LINKS[item.id];
-            if (url) window.open(url, "_blank", "noopener");
-            const startedAt = Date.now();
-            socialTimers[item.id] = { startedAt, ready: false };
-            renderSocialTasks();
-
-            const iv = setInterval(() => {
-              const elapsed = Date.now() - startedAt;
-              if (elapsed >= 10000) {
-                clearInterval(iv);
-                socialTimers[item.id] = { startedAt, ready: true };
-                renderSocialTasks();
-              } else {
-                renderSocialTasks();
-              }
-            }, 400);
-          };
-        }
-
-        row.appendChild(brand);
-        row.appendChild(actionBtn);
         container.appendChild(row);
       });
     }
 
-    function renderAll() {
-      const now = Date.now();
-      const last = Number(state.lastMineAt || 0);
-      const elapsed = last ? Math.max(0, now - last) : MINE_MS;
-      const isMining = last > 0 && elapsed < MINE_MS;
-      const remaining = isMining ? MINE_MS - elapsed : 0;
-      const pct = isMining ? Math.max(0, Math.min(100, (remaining / MINE_MS) * 100)) : 0;
-
-      $("balance-val").textContent = formatTokens(state.tokens);
-      $("stat-cycles").textContent = String(state.cycles || 0);
-      $("stat-streak").textContent = `${computeCheckinStreak()}d`;
-      $("stat-refs").textContent = String(state.referrals || 0);
-
-      $("orb-ring").classList.toggle("mining", isMining);
-      $("orb-mine-btn").disabled = isMining;
-      $("orb-label").textContent = isMining ? "MINING" : "START MINE";
-      $("orb-sub").textContent = isMining ? formatHMS(remaining) : "+2 Tokens / 6h";
-
-      const timerLabel = isMining ? formatHMS(remaining) : "Ready";
-      $("home-timer-text").textContent = timerLabel;
-      $("mine-progress-fill").style.width = `${pct.toFixed(1)}%`;
-      $("mine-progress-text").textContent = isMining
-        ? `${Math.ceil(pct)}% · ${formatHMS(remaining)}`
-        : "0% · Ready to Mine";
-
-      $("mine-tab-countdown").textContent = timerLabel;
-      $("mine-tab-fill").style.width = `${pct.toFixed(1)}%`;
-      $("mine-tab-pct").textContent = `${Math.ceil(pct)}%`;
-      $("mine-tab-btn").disabled = isMining;
-      $("mine-tab-btn").textContent = isMining ? `Mining Active (${formatHMS(remaining)})` : "Start 6h Mining (+2 Tokens)";
-
+    function renderProfile() {
       $("prof-name").textContent = state.name || "AMAN Explorer";
       $("prof-email").textContent = state.email || "local@aman.network";
-      if (document.activeElement !== $("display-name-input")) {
-        $("display-name-input").value = state.name || "";
-      }
-
-      const refCode = state.refCode || "AMAN1000";
-      const baseUrl = `${location.origin}${location.pathname}`;
-      $("ref-code-input").value = refCode;
-      $("ref-link-input").value = `${baseUrl}?ref=${encodeURIComponent(refCode)}`;
-      if (state.appliedReferral) {
-        $("apply-ref-input").value = state.appliedReferral;
-        $("apply-ref-input").disabled = true;
-        $("apply-ref-btn").disabled = true;
-        $("apply-ref-btn").textContent = "Applied";
-      }
-
-      renderCheckinUI();
-      renderSocialTasks();
+      $("display-name-input").value = state.name || "";
+      $("ref-code-input").value = state.refCode || "";
+      const url = new URL(location.href);
+      url.searchParams.set("ref", state.refCode || "");
+      $("ref-link-input").value = url.toString();
+      $("apply-ref-input").disabled = Boolean(state.appliedReferral);
+      $("apply-ref-btn").disabled = Boolean(state.appliedReferral);
+      if (state.appliedReferral) $("apply-ref-input").value = state.appliedReferral;
     }
 
-    // Lucky Gift Box Burst (+10 Tokens)
-    function spawnConfettiBurst() {
+    function renderAll() {
+      renderMining();
+      renderCheckin();
+      renderSocial();
+      renderProfile();
+    }
+
+    // 4-tab navigation
+    document.querySelectorAll("nav button[data-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.nav;
+        document.querySelectorAll("main > section").forEach((sec) => {
+          sec.hidden = sec.id !== target;
+        });
+        document.querySelectorAll("nav button[data-nav]").forEach((b) => {
+          b.setAttribute("aria-selected", String(b === btn));
+        });
+      });
+    });
+
+    // Lucky Gift Box Modal
+    function openGiftBoxModal() {
+      $("gift-stage").classList.remove("gift-open");
+      $("gift-stage").querySelectorAll(".confetti-piece").forEach((n) => n.remove());
+      $("claim-gift-btn").disabled = state.giftClaimed;
+      $("claim-gift-btn").textContent = state.giftClaimed ? "Already Claimed ✓" : "Open & Claim +10 Tokens";
+      $("gift-overlay").hidden = false;
+    }
+
+    function spawnConfetti() {
       const stage = $("gift-stage");
-      stage.querySelectorAll(".confetti-piece").forEach((n) => n.remove());
-      const colors = ["#fbbf24", "#38bdf8", "#f472b6", "#4ade80", "#c084fc", "#fb7185"];
+      const colors = ["#fbbf24", "#22d3ee", "#f43f5e", "#a78bfa", "#22c55e", "#fb7185"];
       for (let i = 0; i < 28; i++) {
         const piece = document.createElement("span");
         piece.className = "confetti-piece";
-        const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.35;
+        const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.3;
         const dist = 65 + Math.random() * 85;
         piece.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
         piece.style.setProperty("--dy", `${Math.sin(angle) * dist - 20}px`);
-        piece.style.setProperty("--rot", `${Math.floor(Math.random() * 540 - 270)}deg`);
+        piece.style.setProperty("--rot", `${Math.floor(-240 + Math.random() * 480)}deg`);
         piece.style.setProperty("--col", colors[i % colors.length]);
-        piece.style.setProperty("--sz", `${7 + Math.random() * 6}px`);
-        piece.style.setProperty("--h", i % 3 === 0 ? "18px" : "9px");
-        piece.style.setProperty("--rad", i % 4 === 0 ? "50%" : "3px");
+        piece.style.setProperty("--sz", `${7 + Math.floor(Math.random() * 7)}px`);
+        piece.style.setProperty("--h", `${10 + Math.floor(Math.random() * 10)}px`);
         stage.appendChild(piece);
       }
     }
 
-    function openGiftModal() {
-      const modal = $("gift-modal");
-      modal.classList.remove("gift-open");
-      $("claim-gift-btn").disabled = false;
-      $("claim-gift-btn").textContent = "Open & Claim +10 Tokens";
-      $("gift-overlay").hidden = false;
-    }
-
-    $("claim-gift-btn").onclick = async () => {
-      const btn = $("claim-gift-btn");
-      if (btn.disabled) return;
-      btn.disabled = true;
-      btn.textContent = "Opening...";
-      $("gift-modal").classList.add("gift-open");
-      spawnConfettiBurst();
-
-      await persistState({
-        tokens: Number(state.tokens || 0) + 10,
+    $("btn-gift").addEventListener("click", openGiftBoxModal);
+    $("claim-gift-btn").addEventListener("click", () => {
+      if (state.giftClaimed) {
+        $("gift-overlay").hidden = true;
+        return;
+      }
+      $("claim-gift-btn").disabled = true;
+      $("gift-stage").classList.add("gift-open");
+      spawnConfetti();
+      persistState({
+        tokens: Number((state.tokens + 10).toFixed(2)),
         giftClaimed: true
       });
-      showToast("Lucky Gift Box opened! +10 Tokens credited.");
-
-      setTimeout(() => {
-        $("gift-overlay").hidden = true;
-      }, 1500);
-    };
-
-    // Mining Action (+2 Tokens immediately on click)
-    async function startMiningCycle() {
-      const now = Date.now();
-      const last = Number(state.lastMineAt || 0);
-      if (last && now - last < MINE_MS) {
-        showToast("Mining cycle is already running.");
-        return;
-      }
-
-      const isFirstMine = !state.giftClaimed && Number(state.cycles || 0) === 0;
-      await persistState({
-        tokens: Number(state.tokens || 0) + 2,
-        cycles: Number(state.cycles || 0) + 1,
-        lastMineAt: now
-      });
-      showToast("Mining started! +2 Tokens awarded.");
-
-      if (isFirstMine) {
-        openGiftModal();
-      }
-    }
-
-    $("orb-mine-btn").onclick = startMiningCycle;
-    $("mine-tab-btn").onclick = startMiningCycle;
-
-    // Daily Check-In (+0.5 Token)
-    $("checkin-btn").onclick = async () => {
-      const today = dayKey();
-      if (state.lastCheckinDay === today) {
-        showToast("Already checked in today.");
-        return;
-      }
-      const activeStreak = computeCheckinStreak();
-      const nextStreak = activeStreak >= 7 ? 1 : activeStreak + 1;
-      await persistState({
-        tokens: Number(state.tokens || 0) + 0.5,
-        checkinStreak: nextStreak,
-        lastCheckinDay: today
-      });
-      showToast(`Day ${nextStreak} check-in complete! +0.5 Token.`);
-    };
-
-    // 30-Second Blurred Watch Ad (+1 Token, unlimited replays)
-    let adSession = { active: false, startedAt: 0, leftTab: false, intervalId: null, finished: false };
-
-    function resetAdSession() {
-      if (adSession.intervalId) clearInterval(adSession.intervalId);
-      adSession = { active: false, startedAt: 0, leftTab: false, intervalId: null, finished: false };
-      $("ad-blur-overlay").hidden = true;
-      $("ad-close-btn").hidden = true;
-    }
-
-    async function completeAdReward() {
-      if (adSession.finished) return;
-      adSession.finished = true;
-      if (adSession.intervalId) clearInterval(adSession.intervalId);
-      $("ad-timer-val").textContent = "0s";
-      $("ad-bar-fill").style.width = "0%";
-      await persistState({ tokens: Number(state.tokens || 0) + 1 });
-      showToast("30 seconds complete! +1 Token credited.");
-      setTimeout(resetAdSession, 700);
-    }
-
-    function cancelAdReward(reason) {
-      if (adSession.finished) return;
-      if (adSession.intervalId) clearInterval(adSession.intervalId);
-      adSession.active = false;
-      $("ad-timer-val").textContent = "Cancelled";
-      $("ad-bar-fill").style.width = "0%";
-      $("ad-status-note").textContent = reason;
-      $("ad-close-btn").hidden = false;
-      showToast("Returned early! Reward cancelled.");
-    }
-
-    $("ad-close-btn").onclick = resetAdSession;
-
-    document.addEventListener("visibilitychange", () => {
-      if (!adSession.active || adSession.finished) return;
-      if (document.hidden) {
-        adSession.leftTab = true;
-      } else if (adSession.leftTab) {
-        const elapsed = Date.now() - adSession.startedAt;
-        if (elapsed < 30000) {
-          cancelAdReward("You returned before 30 seconds. Reward cancelled.");
-        } else {
-          completeAdReward();
-        }
-      }
+      showToast("Lucky Gift Box claimed: +10 Tokens!");
+      setTimeout(() => { $("gift-overlay").hidden = true; }, 1350);
     });
 
-    $("watch-ad-btn").onclick = () => {
-      resetAdSession();
-      window.open(AD_SMART_LINK, "_blank", "noopener");
+    // Mining
+    function startMining() {
+      const now = Date.now();
+      if (state.lastMineAt && now - state.lastMineAt < MINE_MS) return;
+      const isFirstMine = !state.giftClaimed && (state.cycles || 0) === 0;
+      persistState({
+        lastMineAt: now,
+        cycles: (state.cycles || 0) + 1,
+        tokens: Number((state.tokens + 2).toFixed(2))
+      });
+      showToast("Mining started! +2 Tokens credited.");
+      if (isFirstMine) openGiftBoxModal();
+    }
+
+    $("orb-mine-btn").addEventListener("click", startMining);
+    $("mine-tab-btn").addEventListener("click", startMining);
+
+    // Anti-scam tips
+    $("scam-tip-text").textContent = ANTI_SCAM_TIPS[0];
+    $("next-tip-btn").addEventListener("click", () => {
+      tipIndex = (tipIndex + 1) % ANTI_SCAM_TIPS.length;
+      $("scam-tip-text").textContent = ANTI_SCAM_TIPS[tipIndex];
+    });
+
+    // Daily Check-In (+0.5 Token)
+    $("checkin-btn").addEventListener("click", () => {
+      const today = dayKey();
+      if (state.lastCheckinDay === today) return;
+      const yesterday = prevDayKey();
+      const nextStreak = state.lastCheckinDay === yesterday ? ((state.checkinStreak || 0) % 7) + 1 : 1;
+      persistState({
+        lastCheckinDay: today,
+        checkinStreak: nextStreak,
+        tokens: Number((state.tokens + 0.5).toFixed(2))
+      });
+      showToast(`Day ${nextStreak} check-in complete: +0.5 Token!`);
+    });
+
+    // Watch Ad (+1 Token) — 30s countdown + auto-claim at 0s
+    let adInterval = null;
+    let adActive = false;
+
+    function stopAdTimer() {
+      clearInterval(adInterval);
+      adInterval = null;
+      adActive = false;
+    }
+
+    $("watch-ad-btn").addEventListener("click", () => {
+      if (adActive) return;
+      stopAdTimer();
+      adActive = true;
+
+      const durationSec = 30;
       const startedAt = Date.now();
-      adSession = { active: true, startedAt, leftTab: false, intervalId: null, finished: false };
+      let claimed = false;
 
       $("ad-blur-overlay").hidden = false;
       $("ad-close-btn").hidden = true;
-      $("ad-timer-val").textContent = "30s";
+      $("ad-timer-val").textContent = `${durationSec}s`;
       $("ad-bar-fill").style.width = "100%";
-      $("ad-status-note").textContent = "Do not return early or your reward will be cancelled.";
+      $("ad-status-note").textContent = "Ad tab opened. Wait 30 seconds for auto-claim.";
 
-      adSession.intervalId = setInterval(() => {
-        const elapsed = Date.now() - startedAt;
-        const remMs = Math.max(0, 30000 - elapsed);
-        $("ad-timer-val").textContent = `${Math.ceil(remMs / 1000)}s`;
-        $("ad-bar-fill").style.width = `${(remMs / 30000) * 100}%`;
-        if (elapsed >= 30000) {
-          completeAdReward();
+      try { window.open(AD_SMART_LINK, "_blank", "noopener,noreferrer"); } catch {}
+
+      const tick = () => {
+        if (!adActive || claimed) return;
+        const elapsedSec = Math.floor((Date.now() - startedAt) / 1000);
+        const left = Math.max(0, durationSec - elapsedSec);
+        $("ad-timer-val").textContent = `${left}s`;
+        $("ad-bar-fill").style.width = `${(left / durationSec) * 100}%`;
+
+        if (left <= 0) {
+          claimed = true;
+          stopAdTimer();
+          $("ad-status-note").textContent = "30 seconds complete! Claiming +1 Token…";
+          persistState({ tokens: Number((state.tokens + 1).toFixed(2)) });
+          showToast("30s complete! +1 Token auto-claimed.");
+          setTimeout(() => { $("ad-blur-overlay").hidden = true; }, 600);
         }
-      }, 250);
-    };
-
-    // Navigation (4 buttons)
-    const navButtons = Array.from(document.querySelectorAll("nav button[data-nav]"));
-    navButtons.forEach((btn) => {
-      btn.onclick = () => {
-        const target = btn.dataset.nav;
-        navButtons.forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
-        ["tab-home", "tab-missions", "tab-mine", "tab-profile"].forEach((id) => {
-          $(id).hidden = id !== target;
-        });
       };
+
+      tick();
+      adInterval = setInterval(tick, 250);
     });
 
-    // Tips, Share, Profile & Referrals
-    function renderTip() {
-      $("scam-tip-text").textContent = ANTI_SCAM_TIPS[tipIndex % ANTI_SCAM_TIPS.length];
-    }
-    $("next-tip-btn").onclick = () => {
-      tipIndex = (tipIndex + 1) % ANTI_SCAM_TIPS.length;
-      renderTip();
-    };
+    $("ad-close-btn").addEventListener("click", () => {
+      stopAdTimer();
+      $("ad-blur-overlay").hidden = true;
+    });
 
-    function shareInvite() {
-      const link = $("ref-link-input").value || location.href;
-      if (navigator.share) {
-        navigator.share({ title: "AMAN Network", text: "Join AMAN Network with my invite link:", url: link }).catch(() => {});
-      } else {
-        copyText(link, "Invite link copied!");
+    // Social 10s verification (+1 Token each)
+    $("social-tasks-container").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-social]");
+      if (!btn || btn.disabled) return;
+      const id = btn.dataset.social;
+      const link = SOCIAL_LINKS[id];
+      if (link) {
+        try { window.open(link, "_blank", "noopener,noreferrer"); } catch {}
       }
-    }
 
-    function copyText(text, doneMsg) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(doneMsg)).catch(() => fallbackCopy(text, doneMsg));
-      } else {
-        fallbackCopy(text, doneMsg);
-      }
-    }
-    function fallbackCopy(text, doneMsg) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      showToast(doneMsg);
-    }
-
-    $("btn-share").onclick = shareInvite;
-    $("copy-ref-btn").onclick = () => copyText($("ref-link-input").value, "Referral link copied!");
-    $("btn-status").onclick = () => showToast($("home-timer-text").textContent);
-
-    $("save-name-btn").onclick = async () => {
-      const nextName = $("display-name-input").value.trim() || "AMAN Explorer";
-      await persistState({ name: nextName });
-      if (firebaseReady && auth && auth.currentUser) {
-        try { await updateProfile(auth.currentUser, { displayName: nextName }); } catch {}
-      }
-      showToast("Display name updated.");
-    };
-
-    $("apply-ref-btn").onclick = async () => {
-      const code = $("apply-ref-input").value.trim().toUpperCase();
-      if (!code) return showToast("Enter a referral code first.");
-      if (code === (state.refCode || "").toUpperCase()) return showToast("You cannot use your own code.");
-      if (state.appliedReferral) return showToast("Referral already applied.");
-      await persistState({
-        appliedReferral: code,
-        referrals: Number(state.referrals || 0) + 1,
-        tokens: Number(state.tokens || 0) + 5
-      });
-      showToast("Referral applied! +5 Tokens credited.");
-    };
-
-    // Auth Modal Controls
-    $("auth-tab-login").onclick = () => {
-      authMode = "login";
-      $("auth-tab-login").classList.add("active");
-      $("auth-tab-signup").classList.remove("active");
-      $("auth-name-wrap").hidden = true;
-      $("auth-error").textContent = "";
-    };
-    $("auth-tab-signup").onclick = () => {
-      authMode = "signup";
-      $("auth-tab-signup").classList.add("active");
-      $("auth-tab-login").classList.remove("active");
-      $("auth-name-wrap").hidden = false;
-      $("auth-error").textContent = "";
-    };
-    $("auth-guest-btn").onclick = () => {
-      $("auth-overlay").hidden = true;
-      showToast("Offline mode active (saved locally).");
-    };
-
-    $("auth-form").onsubmit = async (e) => {
-      e.preventDefault();
-      if (!firebaseReady || !auth) {
-        $("auth-error").textContent = "Firebase unavailable; use Offline mode.";
-        return;
-      }
-      const email = $("auth-email").value.trim();
-      const pass = $("auth-pass").value;
-      const name = $("auth-name").value.trim() || email.split("@")[0];
-      $("auth-error").textContent = "";
-      $("auth-submit-btn").disabled = true;
-
-      try {
-        if (authMode === "signup") {
-          const cred = await createUserWithEmailAndPassword(auth, email, pass);
-          await updateProfile(cred.user, { displayName: name });
-          const fresh = { ...defaultState(), name, email, refCode: makeRefCode(name) };
-          await setDoc(doc(db, "users", cred.user.uid), fresh, { merge: true });
-          state = fresh;
-          saveLocalState();
-        } else {
-          await signInWithEmailAndPassword(auth, email, pass);
-        }
-        $("auth-overlay").hidden = true;
-        showToast("Synced with AMAN cloud.");
-      } catch (err) {
-        $("auth-error").textContent = err.message || "Authentication error.";
-      } finally {
-        $("auth-submit-btn").disabled = false;
-      }
-    };
-
-    $("sign-out-btn").onclick = async () => {
-      if (firebaseReady && auth && currentUser) {
-        try { await signOut(auth); } catch {}
-      }
-      $("auth-overlay").hidden = false;
-      showToast("Signed out.");
-    };
-
-    // URL ?ref= capture
-    const urlRef = new URLSearchParams(location.search).get("ref");
-    if (urlRef && !state.appliedReferral) {
-      $("apply-ref-input").value = urlRef.trim().toUpperCase();
-    }
-
-    // Firebase Auth & Firestore Sync
-    if (firebaseReady && auth && db) {
-      onAuthStateChanged(auth, async (user) => {
-        if (unsubDoc) { unsubDoc(); unsubDoc = null; }
-        currentUser = user;
-        if (!user) {
-          $("subhead").textContent = "Network · Local Fallback";
+      btn.disabled = true;
+      let left = 10;
+      btn.textContent = `${left}s`;
+      const timer = setInterval(() => {
+        left -= 1;
+        if (left > 0) {
+          btn.textContent = `${left}s`;
           return;
         }
-        $("subhead").textContent = "Network · Cloud Synced";
-        const ref = doc(db, "users", user.uid);
-        try {
-          const snap = await getDoc(ref);
-          if (!snap.exists()) {
-            const seed = {
-              ...defaultState(),
-              name: user.displayName || (user.email ? user.email.split("@")[0] : "AMAN User"),
-              email: user.email || "",
-              refCode: makeRefCode(user.displayName || "AMAN")
-            };
-            await setDoc(ref, seed);
-          }
-          unsubDoc = onSnapshot(ref, (docSnap) => {
-            if (docSnap.exists()) {
-              state = { ...defaultState(), ...state, ...docSnap.data() };
-              saveLocalState();
-              renderAll();
-            }
-          });
-        } catch (err) {
-          console.warn("Firestore listener fallback:", err);
-        }
+        clearInterval(timer);
+        const nextSocial = { ...(state.socialDone || {}), [id]: true };
+        persistState({
+          socialDone: nextSocial,
+          tokens: Number((state.tokens + 1).toFixed(2))
+        });
+        showToast("Social mission verified: +1 Token!");
+      }, 1000);
+    });
+
+    // Profile & Referrals
+    $("save-name-btn").addEventListener("click", () => {
+      const name = $("display-name-input").value.trim();
+      if (!name) return;
+      persistState({ name });
+      showToast("Display name saved.");
+    });
+
+    function copyInviteLink() {
+      const link = $("ref-link-input").value;
+      try {
+        navigator.clipboard?.writeText(link);
+        showToast("Invite link copied!");
+      } catch {
+        showToast(link);
+      }
+    }
+    $("copy-ref-btn").addEventListener("click", copyInviteLink);
+    $("btn-share").addEventListener("click", copyInviteLink);
+
+    $("apply-ref-btn").addEventListener("click", () => {
+      const code = $("apply-ref-input").value.trim().toUpperCase();
+      if (!code || code === state.refCode) {
+        showToast("Enter a valid friend referral code.");
+        return;
+      }
+      if (state.appliedReferral) return;
+      persistState({
+        appliedReferral: code,
+        referrals: (state.referrals || 0) + 1,
+        tokens: Number((state.tokens + 5).toFixed(2))
       });
+      showToast("Referral applied! +5 Tokens credited.");
+    });
+
+    // Auth UI (Sign In / Sign Up)
+    function setAuthMode(mode) {
+      authMode = mode;
+      $("auth-tab-login").classList.toggle("active", mode === "login");
+      $("auth-tab-signup").classList.toggle("active", mode === "signup");
+      $("auth-name-wrap").hidden = mode !== "signup";
+      $("auth-submit-btn").textContent = mode === "signup" ? "Create Account" : "Sign In";
+      $("auth-error").textContent = "";
+    }
+    $("auth-tab-login").addEventListener("click", () => setAuthMode("login"));
+    $("auth-tab-signup").addEventListener("click", () => setAuthMode("signup"));
+    $("auth-close-btn").addEventListener("click", () => { $("auth-overlay").hidden = true; });
+
+    $("auth-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = $("auth-email").value.trim();
+      const name = $("auth-name").value.trim() || email.split("@")[0];
+      persistState({
+        name,
+        email,
+        refCode: state.refCode || makeRefCode(name)
+      });
+      $("auth-overlay").hidden = true;
+      showToast(authMode === "signup" ? "Account created (Local Save)." : "Signed in (Local Save).");
+    });
+
+    $("sign-out-btn").addEventListener("click", () => {
+      setAuthMode("login");
+      $("auth-overlay").hidden = false;
+    });
+
+    const refParam = new URLSearchParams(location.search).get("ref");
+    if (refParam && !state.appliedReferral) {
+      $("apply-ref-input").value = refParam.toUpperCase();
     }
 
-    renderTip();
+    setInterval(renderMining, 1000);
     renderAll();
-    setInterval(renderAll, 1000);
   </script>
 </body>
 </html>
