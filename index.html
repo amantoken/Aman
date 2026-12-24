@@ -28,13 +28,44 @@
       margin: 0;
       min-height: 100%;
       background:
-        radial-gradient(circle at 50% -10%, rgba(124, 92, 255, 0.28), transparent 48%),
-        radial-gradient(circle at 85% 25%, rgba(34, 211, 238, 0.14), transparent 40%),
-        var(--bg);
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 50% -10%, rgba(124, 92, 255, 0.34), transparent 50%),
+        radial-gradient(circle at 86% 26%, rgba(244, 63, 94, 0.16), transparent 44%),
+        linear-gradient(180deg, #060812 0%, #0a0f22 55%, #070913 100%);
       color: var(--ink);
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
+      position: relative;
+    }
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -18%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    body::before {
+      background:
+        conic-gradient(from 140deg at 50% 35%, rgba(34, 211, 238, 0.09), rgba(124, 92, 255, 0.16), rgba(244, 63, 94, 0.08), rgba(34, 211, 238, 0.09));
+      filter: blur(64px);
+      animation: auroraDrift 22s ease-in-out infinite alternate;
+    }
+    body::after {
+      background:
+        radial-gradient(circle at 24% 78%, rgba(79, 70, 229, 0.18), transparent 38%),
+        radial-gradient(circle at 78% 72%, rgba(14, 165, 233, 0.14), transparent 36%);
+      filter: blur(48px);
+      animation: orbFloat 16s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes auroraDrift {
+      0% { transform: translate3d(-2%, -2%, 0) scale(1); }
+      100% { transform: translate3d(2.5%, 3%, 0) scale(1.08); }
+    }
+    @keyframes orbFloat {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-2%, -3%, 0); }
     }
 
     main {
@@ -1188,7 +1219,7 @@
       $("ad-blur-overlay").hidden = true;
     });
 
-    // Social 10s verification (+1 Token each)
+    // Social 10s Verification (+1 Token each)
     $("social-tasks-container").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-social]");
       if (!btn || btn.disabled) return;
@@ -1283,9 +1314,17 @@
       $("auth-overlay").hidden = false;
     });
 
-    const refParam = new URLSearchParams(location.search).get("ref");
-    if (refParam && !state.appliedReferral) {
-      $("apply-ref-input").value = refParam.toUpperCase();
+    const inviteRefParam = new URLSearchParams(location.search).get("ref");
+    const hasInviteRef = Boolean(inviteRefParam && inviteRefParam.trim());
+    if (hasInviteRef) {
+      const normalizedRef = inviteRefParam.trim().toUpperCase();
+      // Reset stale local state on referral visits so invited users register fresh with Gmail.
+      try { localStorage.removeItem(LOCAL_KEY); } catch {}
+      state = defaultState();
+      renderAll();
+      $("apply-ref-input").value = normalizedRef;
+      setAuthMode("signup");
+      $("auth-overlay").hidden = false;
     }
 
     setInterval(renderMining, 1000);
