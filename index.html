@@ -1,825 +1,1499 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AMAN Network</title>
-<meta name="claude:search" content="AMAN Network is a mobile web app with a shield orb, 24-hour session tracker, Firebase auth & Firestore database, task verification, leaderboard, and rewarded ads.">
-<style>
-:root{--bg:#eefaf7;--card:#fff;--ink:#07352f;--mute:#5d7d77;--a:#079c7c;--deep:#064c43;--line:#d3ebe5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#061715;--card:#0e2824;--ink:#e8fbf6;--mute:#8fb5ad;--a:#2fdcb2;--deep:#0d4a40;--line:#1d453e;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#061715;--card:#0e2824;--ink:#e8fbf6;--mute:#8fb5ad;--a:#2fdcb2;--deep:#0d4a40;--line:#1d453e;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif}
-main{max-width:420px;margin:auto;padding:14px 14px 115px}
-header b{font-size:1.6rem;letter-spacing:3px;background:linear-gradient(90deg,#0096c7,#7b3cff,#ff3d8b);-webkit-background-clip:text;color:transparent}
-header div,small,.m{color:var(--mute)}
-header button{float:right;border:0;border-radius:50%;width:42px;height:42px;margin-left:8px;background:linear-gradient(135deg,#00e0ff,#7b3cff);color:#fff;font-size:1.1rem}
-.orb{width:200px;height:200px;margin:20px auto;border-radius:50%;display:grid;place-items:center;border:14px solid var(--card);background:conic-gradient(#00e0ff,#7b3cff,#ff3d8b,#ffb300,#00e0ff);box-shadow:0 0 40px #7b3cff}
-.orb svg{width:150px;height:150px}
-.bal{background:linear-gradient(120deg,#4361ee,#7209b7,#c9186b);color:#fff;border-radius:22px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
-.bal b{display:block;font-size:2.4rem;line-height:1.1}
-.bal span{color:#fff}
-.bar{height:34px;background:var(--line);border-radius:20px;margin:14px 0;overflow:hidden;position:relative;text-align:center;line-height:34px;font-weight:700}
-.bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#00e0ff,#7b3cff,#ff3d8b,#ffb300);opacity:.75;transition:width .4s ease}
-.bar span{position:relative}
-.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;border:1px solid var(--line)}
-.row .card{border:0;color:#fff;background:#4361ee;padding:12px}
-.row .card:nth-child(2){background:#7209b7}
-.row .card:nth-child(3){background:#c9186b}
-.row small{color:rgba(255,255,255,.85)}
-.row b{display:block;font-size:1.3rem}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px);border-top:1px solid var(--line);z-index:10}
-button{font:inherit;cursor:pointer}
-nav button{flex:1;border:0;background:none;color:var(--mute);padding:8px 0}
-nav #go{flex:0 0 76px;height:76px;margin-top:-24px;border-radius:50%;background:linear-gradient(135deg,#7b3cff,#ff3d8b);color:#fff;border:6px solid var(--bg);font-weight:800;font-size:1rem}
-nav #go:disabled{filter:grayscale(.65);opacity:.85;cursor:not-allowed}
-nav [data-v]{padding:8px 0;color:var(--c);font-size:.8rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px}
-nav [data-v] i{display:grid;place-items:center;width:44px;height:34px;border-radius:12px;background:var(--c)}
-nav [data-v] svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav [aria-selected="true"]{color:#15803d}
-nav [aria-selected="true"] i{background:#16a34a;box-shadow:0 0 12px #22c55e}
-@media (prefers-color-scheme:dark){nav [data-v]{color:#fff}nav [aria-selected="true"]{color:#4ade80}}
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#070913" />
+  <title>AMAN Network</title>
+  <style>
+    :root {
+      --bg: #070913;
+      --bg-2: #0d1226;
+      --card: rgba(18, 24, 48, 0.88);
+      --card-2: rgba(26, 35, 68, 0.9);
+      --ink: #f4f7ff;
+      --mute: #9aa7cc;
+      --line: rgba(139, 161, 255, 0.18);
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --accent-3: #f43f5e;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      color-scheme: dark;
+    }
 
-.soc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.soc button,.btn{color:#fff;border:0;border-radius:12px;padding:11px 14px;font-weight:600}
-.btn{background:#7209b7;transition:opacity .2s}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.btn-sec{background:var(--line);color:var(--ink)}
-.btn-ok{background:#16a34a}
-.btn-danger{background:#dc2626}
-input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px;color:var(--mute)}
-.field{margin-bottom:10px}
-.task-item{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
-.task-item:first-of-type{border-top:0;padding-top:0;margin-top:8px}
-.task-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
-.badge-pill{font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--line);color:var(--ink)}
-.badge-pill.done{background:#dcfce7;color:#15803d}
-.task-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.task-actions input{flex:1;min-width:140px}
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(124, 92, 255, 0.28), transparent 48%),
+        radial-gradient(circle at 85% 25%, rgba(34, 211, 238, 0.14), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
 
-.ad-banner{margin-top:14px;min-height:64px;border-radius:14px;border:1px dashed var(--mute);background:var(--card);display:grid;place-items:center;padding:8px;text-align:center;color:var(--mute);font-size:.8rem}
-.lb-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.lb-row:last-child{border-bottom:0}
+    main {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(104px + env(safe-area-inset-bottom, 0px));
+    }
 
-/* Modals & Toast */
-.overlay{position:fixed;inset:0;background:rgba(6,23,21,.82);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;z-index:50}
-.ad-lock-overlay{position:fixed;inset:0;background:rgba(6,23,21,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;place-items:center;padding:16px;z-index:9999}
-.ad-lock-card{width:100%;max-width:380px;background:var(--card);border-radius:24px;padding:22px;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45);text-align:center}
-.ad-lock-timer{font-size:3rem;font-weight:800;line-height:1.1;margin:14px 0 8px;background:linear-gradient(90deg,#00e0ff,#7b3cff,#ff3d8b);-webkit-background-clip:text;color:transparent}
-.ad-lock-bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0 14px}
-.ad-lock-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#00e0ff,#7b3cff,#ff3d8b,#ffb300);transition:width .25s linear}
-.modal{width:100%;max-width:380px;background:var(--card);border-radius:22px;padding:20px;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.35)}
-.modal h2{margin:0 0 6px;font-size:1.35rem}
-.tabs-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
-.tabs-mini button{border:0;border-radius:10px;padding:9px;font-weight:700;background:var(--line);color:var(--ink)}
-.tabs-mini button.active{background:linear-gradient(120deg,#4361ee,#7209b7);color:#fff}
-.ad-video-box{height:160px;border-radius:14px;background:linear-gradient(135deg,#0f172a,#312e81,#701a75);color:#fff;display:grid;place-items:center;text-align:center;margin:12px 0;padding:12px}
-#msg{position:fixed;left:16px;right:16px;bottom:110px;background:#111827;color:#fff;padding:12px 16px;border-radius:12px;text-align:center;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-[hidden]{display:none !important}
-</style>
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .brand-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      color: transparent;
+      line-height: 1.1;
+    }
+    .subhead {
+      font-size: 0.78rem;
+      color: var(--mute);
+      margin-top: 2px;
+    }
+    .hdr-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 15px;
+      margin-top: 12px;
+      backdrop-filter: blur(12px);
+    }
+
+    /* Circular Mining Orb */
+    .orb-wrap {
+      position: relative;
+      width: 228px;
+      height: 228px;
+      margin: 14px auto 18px;
+      display: grid;
+      place-items: center;
+    }
+    .orb-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #22d3ee, #7c5cff, #f43f5e, #f59e0b, #22d3ee);
+      padding: 10px;
+      box-shadow: 0 0 46px rgba(124, 92, 255, 0.42), inset 0 0 24px rgba(34, 211, 238, 0.2);
+      animation: orbSpin 14s linear infinite;
+    }
+    .orb-ring.mining { animation-duration: 5s; }
+    @keyframes orbSpin { to { transform: rotate(360deg); } }
+
+    .orb-core {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 25%, #1d2552, #0b0f22 72%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transform: none;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+    .orb-core:active:not(:disabled) { transform: scale(0.96); }
+    .orb-core:disabled { cursor: default; }
+    .orb-core svg { width: 58px; height: 58px; }
+    .orb-label {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #fff;
+    }
+    .orb-sub {
+      font-size: 0.74rem;
+      color: #a5f3fc;
+      font-weight: 600;
+    }
+
+    /* Balance Banner */
+    .bal-card {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.92), rgba(124, 58, 237, 0.92), rgba(190, 24, 93, 0.85));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 14px 32px rgba(79, 70, 229, 0.26);
+    }
+    .bal-val {
+      font-size: 2.2rem;
+      font-weight: 900;
+      line-height: 1.05;
+      margin-top: 4px;
+    }
+
+    /* Progress Bar (100% -> 0%) */
+    .bar-wrap {
+      margin: 12px 0;
+      height: 32px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bar-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: linear-gradient(90deg, #22d3ee, #7c5cff, #f43f5e);
+      transition: width 0.35s ease;
+    }
+    .bar-text {
+      position: relative;
+      z-index: 2;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    .stats-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .stat-box small { color: var(--mute); font-size: 0.72rem; display: block; }
+    .stat-box b { font-size: 1.2rem; margin-top: 3px; display: block; }
+
+    .price-banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(124, 92, 255, 0.22);
+      color: #ddd6fe;
+      border: 1px solid rgba(167, 139, 250, 0.35);
+    }
+    .pill.done {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    /* 7-Day Streak Circles */
+    .streak-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin: 12px 0;
+    }
+    .day-circle {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      color: var(--mute);
+    }
+    .day-circle i {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-style: normal;
+      font-weight: 800;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid var(--line);
+      color: var(--mute);
+    }
+    .day-circle.done i {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      border-color: #86efac;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.4);
+    }
+    .day-circle.today i {
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font: inherit;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #6d28d9, #4f46e5);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.2s ease, transform 0.12s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ok { background: linear-gradient(135deg, #15803d, #16a34a); }
+    .btn-sec {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .btn-danger { background: linear-gradient(135deg, #b91c1c, #dc2626); }
+    .btn-sm { width: auto; padding: 7px 12px; font-size: 0.78rem; border-radius: 10px; }
+
+    .social-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+    .social-row:first-of-type { border-top: 0; padding-top: 6px; }
+    .social-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .social-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .social-logo svg { width: 20px; height: 20px; fill: #fff; }
+
+    label { display: block; font-size: 0.82rem; color: var(--mute); margin-bottom: 5px; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(7, 9, 19, 0.8);
+      color: var(--ink);
+      font: inherit;
+    }
+    .field { margin-bottom: 10px; }
+
+    /* 4-Button Bottom Nav */
+    nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(10, 14, 30, 0.94);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    nav button {
+      border: 0;
+      background: none;
+      color: var(--mute);
+      padding: 10px 4px;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    nav button svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    nav button[aria-selected="true"] {
+      color: #38bdf8;
+    }
+
+    /* Overlays & Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 6, 15, 0.84);
+      backdrop-filter: blur(10px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+    .blur-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(5, 8, 20, 0.76);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: #11172f;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
+    }
+    .tabs-mini {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .tabs-mini button {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px;
+      font: inherit;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--mute);
+      cursor: pointer;
+    }
+    .tabs-mini button.active {
+      background: linear-gradient(135deg, #6d28d9, #2563eb);
+      color: #fff;
+    }
+
+    /* Lucky Gift Box Burst */
+    .gift-stage {
+      position: relative;
+      height: 150px;
+      display: grid;
+      place-items: center;
+      margin: 10px 0 14px;
+    }
+    .gift-box {
+      width: 96px;
+      height: 82px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      position: relative;
+      box-shadow: 0 12px 30px rgba(244, 63, 94, 0.45);
+      transition: transform 0.35s ease;
+    }
+    .gift-box::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 18px;
+      transform: translateX(-50%);
+      background: #fbbf24;
+    }
+    .gift-lid {
+      position: absolute;
+      left: -6px;
+      right: -6px;
+      top: -18px;
+      height: 28px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #fb7185, #f43f5e);
+      border-bottom: 4px solid #fbbf24;
+      transform-origin: left bottom;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+    .gift-open .gift-lid {
+      transform: rotate(-58deg) translate(-16px, -28px);
+      opacity: 0.25;
+    }
+    .gift-open .gift-box {
+      transform: scale(1.06);
+    }
+    .confetti-piece {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: var(--sz, 10px);
+      height: var(--h, 16px);
+      border-radius: var(--rad, 3px);
+      background: var(--col, #fbbf24);
+      transform: translate(-50%, -50%);
+      animation: burstOut 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      pointer-events: none;
+    }
+    @keyframes burstOut {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5) rotate(0deg); }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(var(--rot));
+      }
+    }
+    .reward-pop {
+      position: absolute;
+      top: 4px;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: all 0.5s ease;
+    }
+    .gift-open .reward-pop {
+      opacity: 1;
+      transform: translateY(-22px);
+    }
+
+    .ad-timer {
+      font-size: 2.8rem;
+      font-weight: 900;
+      margin: 12px 0 6px;
+      background: linear-gradient(90deg, #22d3ee, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .ad-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin: 10px 0 12px;
+    }
+    .ad-bar i {
+      display: block;
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22d3ee, #7c5cff, #f43f5e);
+      transition: width 0.25s linear;
+    }
+
+    #toast {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 84px;
+      max-width: 408px;
+      margin: 0 auto;
+      z-index: 1200;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(124, 92, 255, 0.45);
+      border-radius: 14px;
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    [hidden] { display: none !important; }
+  </style>
 </head>
 <body>
-
-<main>
-  <header>
-    <button id="bell" aria-label="Notifications">🔔</button>
-    <button id="share" aria-label="Share">🔗</button>
-    <b>AMAN</b>
-    <div id="subhead">Stay safe, stay active · Sign in to sync</div>
-  </header>
-
-  <!-- HOME TAB -->
-  <section id="home">
-    <div class="orb">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-label="AMAN logo">
-        <defs>
-          <linearGradient id="o" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#00e0ff"/>
-            <stop offset=".5" stop-color="#7b3cff"/>
-            <stop offset="1" stop-color="#ff3d8b"/>
-          </linearGradient>
-        </defs>
-        <circle cx="50" cy="50" r="50" fill="url(#o)"/>
-        <path d="M50 12 81 24v24c0 20-13 34-31 41-18-7-31-21-31-41V24Z" fill="#fff"/>
-        <path d="M50 27 69 70H59L50 48 41 70H31Z" fill="#3a1d8f"/>
-        <path d="M42 58h16v6H42Z" fill="#ffb300"/>
-      </svg>
-    </div>
-
-    <div class="bal">
-      <div>Total AMAN points<b id="n">0</b></div>
-      <div style="text-align:right"><span>+1 / 6h</span><br><span id="t">Ready</span></div>
-    </div>
-
-    <div class="bar"><i id="f" style="width:100%"></i><span id="pc">100%</span></div>
-
-    <div class="row">
-      <div class="card"><small>Rank</small><b id="rk">—</b></div>
-      <div class="card"><small>Sessions</small><b id="c">0</b></div>
-      <div class="card"><small>Streak</small><b id="k">0d</b></div>
-    </div>
-
-    <div class="card m" style="font-weight:700;text-align:center">Token price coming soon</div>
-
-    <!-- Daily Anti-Scam & Fraud Protection Tip Card -->
-    <div class="card" id="safety-tip-card">
-      <div class="task-head">
-        <b>🛡️ Anti-Scam Safety Tip</b>
-        <button class="btn btn-sec" id="next-tip-btn" type="button" style="padding:4px 10px;font-size:.75rem" title="Next tip">↻ Next</button>
-      </div>
-      <p id="safety-tip-text" style="margin:6px 0 0;font-size:.92rem;line-height:1.45;color:var(--ink)"></p>
-    </div>
-  </section>
-
-  <!-- MISSIONS TAB -->
-  <section id="missions" hidden>
-    <h2>Missions</h2>
-
-    <div class="card">
-      <b>Safety tip</b>
-      <p style="margin:6px 0 0">Never share your OTP or password with anyone.</p>
-    </div>
-
-    <!-- Daily Check-in -->
-    <div class="card">
-      <div class="task-head">
-        <b>Daily Check-in</b>
-        <span class="badge-pill" id="checkin-badge">+1 pt</span>
-      </div>
-      <small id="checkin-status">Claim once every 24 hours.</small>
-      <div style="margin-top:10px">
-        <button class="btn" id="checkin-btn" style="width:100%">Claim Daily Check-in (+1)</button>
-      </div>
-    </div>
-
-    <!-- Rewarded Ad Card -->
-    <div class="card">
-      <div class="task-head">
-        <b>Watch Ad (+1 Token)</b>
-        <span class="badge-pill" id="ad-badge">+1 Token</span>
-      </div>
-      <small id="ad-status">Disable AdBlocker if the ad doesn't open. You must stay on the ad page for at least 30 seconds — returning early will cancel the reward. Earn +1 Token every time you complete an ad.</small>
-      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn" id="watch-ad-btn" style="flex:1;min-width:140px;background:linear-gradient(120deg,#4361ee,#7209b7)">Watch Ad</button>
-        <button class="btn btn-ok" id="claim-ad-btn" style="flex:1;min-width:140px" disabled>Claim +1 Token</button>
-      </div>
-    </div>
-
-    <!-- Verifiable Social Media Tasks -->
-    <div class="card">
-      <b>Social Tasks (Verify to Earn)</b>
-      <small class="m" style="display:block;margin-top:4px">Stay on the page for at least 10 seconds before returning to verify.</small>
-      <div id="social-tasks-list"></div>
-    </div>
-  </section>
-
-  <!-- TROPHY TAB -->
-  <section id="trophy" hidden>
-    <h2>Trophy</h2>
-    <div class="card">
-      <b>Streak Badges</b>
-      <div id="badges" style="margin-top:8px"></div>
-    </div>
-    <div class="card">
-      <div class="task-head">
-        <b>Community Leaderboard</b>
-        <button class="btn btn-sec" id="refresh-lb" style="padding:5px 10px;font-size:.78rem">Refresh</button>
-      </div>
-      <div id="leaderboard" style="margin-top:6px"><small class="m">Loading top users...</small></div>
-    </div>
-  </section>
-
-  <!-- PROFILE TAB -->
-  <section id="profile" hidden>
-    <h2>Profile</h2>
-    <div class="card">
-      <small>Signed in as</small>
-      <div style="font-weight:700;font-size:1.05rem;margin-top:2px" id="prof-name">—</div>
-      <small id="prof-email">—</small>
-    </div>
-    <div class="card">
-      <label for="nm">Update display name</label>
-      <div style="display:flex;gap:8px;margin-top:6px">
-        <input id="nm" placeholder="Your name">
-        <button class="btn" id="sv">Save</button>
-      </div>
-    </div>
-    <div class="card" style="display:grid;gap:10px">
-      <button class="btn" id="inv">Invite a friend</button>
-      <button class="btn btn-danger" id="logout-btn">Log Out</button>
-    </div>
-  </section>
-</main>
-
-<!-- Bottom Navigation -->
-<nav>
-  <button data-v="home" aria-selected="true" style="--c:#2563eb">
-    <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v11h14V10M10 21v-6h4v6"/></svg></i>Home
-  </button>
-  <button data-v="missions" aria-selected="false" style="--c:#ea580c">
-    <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M12 8a4 4 0 1 0 .01 0M12 12h.01"/></svg></i>Missions
-  </button>
-  <button id="go">Start</button>
-  <button data-v="trophy" aria-selected="false" style="--c:#a16207">
-    <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v5M8 20h8"/></svg></i>Trophy
-  </button>
-  <button data-v="profile" aria-selected="false" style="--c:#c026d3">
-    <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7"/></svg></i>Profile
-  </button>
-</nav>
-
-<!-- Auth Modal (Shown when signed out) -->
-<div class="overlay" id="auth-overlay">
-  <div class="modal">
-    <h2>Welcome to AMAN</h2>
-    <small class="m">Sign in or create an account to save your points & streak.</small>
-    <div class="tabs-mini">
-      <button id="tab-login" class="active" type="button">Sign In</button>
-      <button id="tab-signup" type="button">Create Account</button>
-    </div>
-    <form id="auth-form">
-      <div class="field" id="name-field" hidden>
-        <label for="auth-name">Display Name</label>
-        <input id="auth-name" type="text" placeholder="e.g., Ali Khan">
-      </div>
-      <div class="field">
-        <label for="auth-email">Email</label>
-        <input id="auth-email" type="email" required placeholder="you@example.com">
-      </div>
-      <div class="field">
-        <label for="auth-pass">Password</label>
-        <input id="auth-pass" type="password" required minlength="6" placeholder="Min. 6 characters">
-      </div>
-      <button class="btn" id="auth-submit" type="submit" style="width:100%;margin-top:6px">Sign In</button>
-    </form>
-    <small id="auth-err" style="color:#ef4444;display:block;margin-top:10px;min-height:1.1em"></small>
-  </div>
-</div>
-
-<!-- Rewarded Ad Simulation Modal -->
-<div class="overlay" id="ad-overlay" hidden>
-  <div class="modal">
-    <h2>Sponsored Ad</h2>
-    <small class="m">Complete the countdown to claim +1 bonus point.</small>
-    <div class="ad-video-box">
+  <main>
+    <header>
       <div>
-        <div style="font-size:1.8rem;margin-bottom:6px">📺</div>
-        <b id="ad-countdown-text">Ad playing: 5s left</b>
-        <div style="font-size:.8rem;opacity:.8;margin-top:4px">Simulated Rewarded Video Unit</div>
+        <div class="brand-title">AMAN</div>
+        <div class="subhead" id="subhead">Network · Local / Cloud Sync</div>
       </div>
-    </div>
-    <div style="display:flex;gap:8px">
-      <button class="btn btn-sec" id="ad-cancel-btn" style="flex:1">Close</button>
-      <button class="btn btn-ok" id="ad-claim-btn" style="flex:1" disabled>Wait 5s</button>
+      <div class="hdr-actions">
+        <button class="icon-btn" id="btn-share" type="button" title="Share invite link">🔗</button>
+        <button class="icon-btn" id="btn-status" type="button" title="Mining status">🔔</button>
+      </div>
+    </header>
+
+    <!-- HOME TAB -->
+    <section id="tab-home">
+      <div class="orb-wrap">
+        <div class="orb-ring" id="orb-ring"></div>
+        <button class="orb-core" id="orb-mine-btn" type="button">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <linearGradient id="amanGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#22d3ee" />
+                <stop offset="0.55" stop-color="#8b5cf6" />
+                <stop offset="1" stop-color="#f43f5e" />
+              </linearGradient>
+            </defs>
+            <path d="M50 10 82 23v24c0 21-14 35-32 43-18-8-32-22-32-43V23Z" fill="url(#amanGrad)" />
+            <path d="M50 26 69 70H59L50 48 41 70H31Z" fill="#fff" />
+            <rect x="42" y="57" width="16" height="6" rx="2" fill="#fbbf24" />
+          </svg>
+          <span class="orb-label" id="orb-label">START MINE</span>
+          <span class="orb-sub" id="orb-sub">+2 Tokens / 6h</span>
+        </button>
+      </div>
+
+      <div class="bal-card">
+        <div>
+          <div style="font-size:0.8rem;opacity:0.9">Total AMAN Balance</div>
+          <div class="bal-val" id="balance-val">0</div>
+        </div>
+        <div style="text-align:right;font-size:0.85rem">
+          <div style="font-weight:800">+2 Tokens / 6h</div>
+          <div id="home-timer-text" style="opacity:0.9;margin-top:4px">Ready</div>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <i class="bar-fill" id="mine-progress-fill" style="width:0%"></i>
+        <span class="bar-text" id="mine-progress-text">0% · Ready to Mine</span>
+      </div>
+
+      <div class="stats-3">
+        <div class="stat-box"><small>Cycles</small><b id="stat-cycles">0</b></div>
+        <div class="stat-box"><small>Check-In Streak</small><b id="stat-streak">0d</b></div>
+        <div class="stat-box"><small>Referrals</small><b id="stat-refs">0</b></div>
+      </div>
+
+      <div class="price-banner">Token price coming soon</div>
+
+      <div class="card">
+        <div class="row-between">
+          <b>Anti-Scam &amp; Fraud Protection</b>
+          <button class="btn btn-sec btn-sm" id="next-tip-btn" type="button">↻ Next</button>
+        </div>
+        <p id="scam-tip-text" style="margin:8px 0 0;font-size:0.88rem;line-height:1.5;color:#dbeafe"></p>
+      </div>
+    </section>
+
+    <!-- MISSIONS TAB -->
+    <section id="tab-missions" hidden>
+      <h2 style="margin:4px 0 8px;font-size:1.3rem">Missions</h2>
+
+      <!-- 1. Daily Check-In (+0.5 Token) -->
+      <div class="card">
+        <div class="row-between">
+          <b>Daily Check-In</b>
+          <span class="pill" id="checkin-pill">+0.5 Token</span>
+        </div>
+        <div style="font-size:0.8rem;color:var(--mute);margin-top:4px" id="checkin-desc">
+          Complete Day 1 to Day 7 in order. Missing a day resets streak back to Day 1.
+        </div>
+        <div class="streak-grid" id="streak-circles"></div>
+        <button class="btn btn-ok" id="checkin-btn" type="button">Claim Daily Check-In (+0.5 Token)</button>
+      </div>
+
+      <!-- 2. Watch Ad (+1 Token) -->
+      <div class="card">
+        <div class="row-between">
+          <b>Watch Ad</b>
+          <span class="pill">+1 Token</span>
+        </div>
+        <div style="font-size:0.8rem;color:var(--mute);margin-top:6px;line-height:1.45">
+          Open the sponsor link and stay for <b>30 seconds</b>. Returning early cancels the reward. Unlimited replays available.
+        </div>
+        <button class="btn" id="watch-ad-btn" type="button" style="margin-top:12px">Watch Ad (+1 Token)</button>
+      </div>
+
+      <!-- 3. Social Tasks (+1 Token each) -->
+      <div class="card">
+        <div class="row-between" style="margin-bottom:6px">
+          <b>Social Missions</b>
+          <span class="pill">10s Verify · +1 Token</span>
+        </div>
+        <div id="social-tasks-container"></div>
+      </div>
+    </section>
+
+    <!-- MINE TAB -->
+    <section id="tab-mine" hidden>
+      <h2 style="margin:4px 0 8px;font-size:1.3rem">Mining Control</h2>
+      <div class="card" style="text-align:center">
+        <div style="font-size:0.9rem;color:var(--mute)">6-Hour Mining Engine</div>
+        <div style="font-size:2rem;font-weight:900;margin:6px 0" id="mine-tab-countdown">Ready</div>
+        <div class="bar-wrap">
+          <i class="bar-fill" id="mine-tab-fill" style="width:0%"></i>
+          <span class="bar-text" id="mine-tab-pct">0%</span>
+        </div>
+        <button class="btn" id="mine-tab-btn" type="button">Start 6h Mining (+2 Tokens)</button>
+      </div>
+      <div class="price-banner">Token price coming soon</div>
+    </section>
+
+    <!-- PROFILE TAB -->
+    <section id="tab-profile" hidden>
+      <h2 style="margin:4px 0 8px;font-size:1.3rem">Profile &amp; Referrals</h2>
+      <div class="card">
+        <div style="font-size:0.8rem;color:var(--mute)">Signed in as</div>
+        <div style="font-size:1.1rem;font-weight:800;margin-top:2px" id="prof-name">AMAN Explorer</div>
+        <div style="font-size:0.84rem;color:var(--mute)" id="prof-email">local@aman.network</div>
+      </div>
+
+      <div class="card">
+        <label for="display-name-input">Update Display Name</label>
+        <div style="display:flex;gap:8px">
+          <input id="display-name-input" type="text" placeholder="Enter your name" />
+          <button class="btn btn-sm" id="save-name-btn" type="button">Save</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <b>Referral Program (+5 Tokens)</b>
+        <div style="font-size:0.82rem;color:var(--mute);margin:4px 0 10px">
+          Share your invite link. When a new user joins with your code, you earn +5 Tokens.
+        </div>
+        <label for="ref-code-input">Your Referral Code</label>
+        <input id="ref-code-input" type="text" readonly />
+        <label for="ref-link-input" style="margin-top:8px">Invite Link</label>
+        <div style="display:flex;gap:8px">
+          <input id="ref-link-input" type="text" readonly />
+          <button class="btn btn-sec btn-sm" id="copy-ref-btn" type="button">Copy</button>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <input id="apply-ref-input" type="text" placeholder="Enter friend's referral code" />
+          <button class="btn btn-ok btn-sm" id="apply-ref-btn" type="button">Apply</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <button class="btn btn-danger" id="sign-out-btn" type="button">Sign Out</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Exactly 4 Bottom Navigation Buttons -->
+  <nav aria-label="Primary Navigation">
+    <button data-nav="tab-home" aria-selected="true" type="button">
+      <svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v11h14V10M10 21v-6h4v6" /></svg>
+      Home
+    </button>
+    <button data-nav="tab-missions" aria-selected="false" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="3" /></svg>
+      Missions
+    </button>
+    <button data-nav="tab-mine" aria-selected="false" type="button">
+      <svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z" /></svg>
+      Mine
+    </button>
+    <button data-nav="tab-profile" aria-selected="false" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
+      Profile
+    </button>
+  </nav>
+
+  <!-- Auth Modal -->
+  <div class="overlay" id="auth-overlay" hidden>
+    <div class="modal">
+      <h2 style="margin:0;font-size:1.35rem">AMAN Network</h2>
+      <div style="font-size:0.84rem;color:var(--mute);margin-top:4px">Sign in or create an account to sync</div>
+      <div class="tabs-mini">
+        <button id="auth-tab-login" class="active" type="button">Sign In</button>
+        <button id="auth-tab-signup" type="button">Sign Up</button>
+      </div>
+      <form id="auth-form" style="text-align:left">
+        <div class="field" id="auth-name-wrap" hidden>
+          <label for="auth-name">Display Name</label>
+          <input id="auth-name" type="text" placeholder="Your name" />
+        </div>
+        <div class="field">
+          <label for="auth-email">Email</label>
+          <input id="auth-email" type="email" required placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="auth-pass">Password</label>
+          <input id="auth-pass" type="password" required minlength="6" placeholder="Min. 6 characters" />
+        </div>
+        <button class="btn" id="auth-submit-btn" type="submit">Continue</button>
+      </form>
+      <div id="auth-error" style="color:#f87171;font-size:0.82rem;margin-top:10px;min-height:1.1em"></div>
+      <button class="btn btn-sec" id="auth-guest-btn" type="button" style="margin-top:8px">Continue Offline (Local Save)</button>
     </div>
   </div>
-</div>
 
-<!-- Full-Screen Blurred Watch Ad 30s Lock Overlay -->
-<div class="ad-lock-overlay" id="ad-lock-overlay" hidden>
-  <div class="ad-lock-card">
-    <div style="font-size:2rem;margin-bottom:4px">⏳</div>
-    <h2 style="margin:0 0 8px;font-size:1.45rem">Stay 30 Seconds</h2>
-    <p style="margin:0 0 6px;font-size:.94rem;color:var(--ink)">Please stay on the ad for 30 seconds to earn <b>+1 Token</b>.</p>
-    <p dir="rtl" style="margin:0 0 8px;font-size:.96rem;color:var(--mute);line-height:1.5">30 سیکنڈ ایڈ پر رکیں، پھر جا کر آپ کو <b>+1 Token</b> ملے گا۔</p>
-    <div class="ad-lock-timer" id="ad-lock-countdown">30s</div>
-    <div class="ad-lock-bar"><i id="ad-lock-progress" style="width:100%"></i></div>
-    <small id="ad-lock-note" style="display:block;color:var(--mute);line-height:1.4">Do not return early or close this page before 30 seconds, otherwise your reward will be cancelled.</small>
-    <button class="btn btn-danger" id="ad-lock-cancel" type="button" style="width:100%;margin-top:14px" hidden>Close &amp; Try Again</button>
+  <!-- Lucky Gift Box Modal (+10 Tokens) -->
+  <div class="overlay" id="gift-overlay" hidden>
+    <div class="modal" id="gift-modal">
+      <div style="font-size:0.78rem;color:#fde68a;font-weight:800;letter-spacing:1px">FIRST MINING BONUS</div>
+      <h2 style="margin:4px 0 0;font-size:1.4rem">Lucky Gift Box</h2>
+      <div class="gift-stage" id="gift-stage">
+        <div class="reward-pop">+10 Tokens!</div>
+        <div class="gift-box">
+          <div class="gift-lid"></div>
+        </div>
+      </div>
+      <button class="btn btn-ok" id="claim-gift-btn" type="button">Open &amp; Claim +10 Tokens</button>
+    </div>
   </div>
-</div>
 
-<div id="msg" role="status" hidden></div>
+  <!-- 30-Second Blurred Ad Overlay -->
+  <div class="blur-overlay" id="ad-blur-overlay" hidden>
+    <div class="modal">
+      <div style="font-size:1.8rem">⏳</div>
+      <h2 style="margin:6px 0 4px;font-size:1.35rem">Stay 30 Seconds</h2>
+      <div style="font-size:0.9rem;color:#e2e8f0">Stay on the sponsor page for 30s to earn <b>+1 Token</b>.</div>
+      <div dir="rtl" style="font-size:0.92rem;color:#93c5fd;margin-top:6px">30 سیکنڈ ایڈ پر رکیں، تب آپ کو <b>+1 Token</b> ملے گا۔</div>
+      <div class="ad-timer" id="ad-timer-val">30s</div>
+      <div class="ad-bar"><i id="ad-bar-fill" style="width:100%"></i></div>
+      <div id="ad-status-note" style="font-size:0.8rem;color:var(--mute)">Do not return early or your reward will be cancelled.</div>
+      <button class="btn btn-danger" id="ad-close-btn" type="button" style="margin-top:12px" hidden>Close</button>
+    </div>
+  </div>
 
-<script type="module">
-/* ==========================================================
-   CONFIGURATION: Your live links, Smart Link, and Firebase
-   ========================================================== */
-const LINKS = {
-  telegram: "https://t.me/amantokencore",
-  youtube: "https://www.youtube.com/@amantoken",
-  x: "https://x.com/amantokencore",
-  facebook: "https://www.facebook.com/profile.php?id=61598017710509"
-};
+  <div id="toast" hidden></div>
 
-const SMART_LINK = "https://asiafilm.org/4/b60b56548cb325f4c5cc1cba0fa907be";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-const AD_CONFIG = {
-  publisherId: "",      // e.g. "ca-pub-XXXXXXXXXXXXXXXX"
-  bannerSlotId: "",     // e.g. "1234567890"
-  rewardedUnitId: ""    // e.g. "/1234567/rewarded_unit"
-};
+    // Replace with your own Adsterra / Smart Link URL before production deployment.
+    const AD_SMART_LINK = "https://example.com/smartlink";
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
-import {
-  getAuth,
-  signInWithCustomToken,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
-  updateProfile
-} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import {
-  getFirestore,
-  doc,
-  getDoc,
-  setDoc,
-  updateDoc,
-  onSnapshot,
-  collection,
-  getDocs
-} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    const SOCIAL_LINKS = {
+      telegram: "https://t.me/amantokencore",
+      youtube: "https://www.youtube.com/@amantoken",
+      x: "https://x.com/amantokencore",
+      facebook: "https://www.facebook.com/profile.php?id=61598017710509"
+    };
 
-// Your web app's Firebase configuration
-const firebaseConfig = {
-  apiKey: "AIzaSyCBQdhOaJOI_HSHZpWcKy-dHxZycO7mDJQ",
-  authDomain: "aman-token.firebaseapp.com",
-  projectId: "aman-token",
-  storageBucket: "aman-token.firebasestorage.app",
-  messagingSenderId: "1016188941784",
-  appId: "1:1016188941784:web:57aaa869ac8c176a126ead",
-  measurementId: "G-8189KN2NJ1"
-};
-
-const appId = typeof __app_id !== "undefined" ? __app_id : "aman-network";
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-// Helper to resolve Firestore path under /artifacts/{appId}/public/data/users/{uid}
-const usersCollection = () => collection(db, "artifacts", appId, "public", "data", "users");
-const userDocRef = (uid) => doc(db, "artifacts", appId, "public", "data", "users", uid);
-
-/* ==========================================================
-   STATE & HELPERS
-   ========================================================== */
-const DAY_MS = 864e5;
-const SESSION_MS = 6 * 60 * 60 * 1000; // 6 hours
-const ANTI_SCAM_TIPS = [
-  "Never share your OTP, PIN, or password with anyone — real support staff will never ask.",
-  "Always double-check website URLs for spelling mistakes before signing in.",
-  "If a giveaway asks you to send money or crypto first to 'verify' your wallet, it is a scam.",
-  "Never share your 12- or 24-word recovery seed phrase with any person or website.",
-  "Urgent messages threatening to close your account immediately are classic phishing traps.",
-  "Do not click shortened or suspicious links sent by strangers in DMs or comments.",
-  "Enable two-factor authentication (2FA) on your email and social media accounts.",
-  "Be skeptical of 'guaranteed daily profit' or 'risk-free' investment promises.",
-  "Impersonators often copy official logos and names — always verify official handles.",
-  "Avoid installing random APK files or browser extensions from untrusted sources.",
-  "Scammers create fake urgency to stop you from thinking clearly. Always pause and verify.",
-  "Never grant remote screen-sharing access to someone claiming to be tech support.",
-  "Pump-and-dump groups use hype to trap late buyers — do your own research first.",
-  "Use a unique, strong password for every important account you own.",
-  "Be cautious of unsolicited job offers that require upfront fees or deposits.",
-  "Check sender email addresses carefully, not just the display name.",
-  "Never connect your main wallet to unknown or unverified websites.",
-  "If an offer sounds too good to be true, it almost certainly is.",
-  "Avoid logging into sensitive accounts over unsecured public Wi-Fi without a VPN.",
-  "Do not trust screenshots of earnings or payouts — they are very easy to fake.",
-  "Keep your phone operating system and browser updated to patch security flaws.",
-  "Block and report accounts that DM you promising secret tips or double returns.",
-  "Verify announcements on official channels before taking action on any news.",
-  "Never scan random QR codes sent by strangers promising rewards or refunds.",
-  "Scammers often target emotional triggers like fear, greed, or curiosity.",
-  "Always revoke unused app permissions and wallet approvals regularly."
-];
-let lastTipIndex = -1;
-
-function showRandomTip() {
-  const el = $("safety-tip-text");
-  if (!el) return;
-  let idx;
-  do {
-    idx = Math.floor(Math.random() * ANTI_SCAM_TIPS.length);
-  } while (idx === lastTipIndex && ANTI_SCAM_TIPS.length > 1);
-  lastTipIndex = idx;
-  el.textContent = ANTI_SCAM_TIPS[idx];
-}
-
-function formatCountdown(ms) {
-  const totalSec = Math.max(0, Math.floor(ms / 1000));
-  const h = Math.floor(totalSec / 3600);
-  const m = Math.floor((totalSec % 3600) / 60);
-  const s = totalSec % 60;
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${h}h ${pad(m)}m ${pad(s)}s left`;
-}
-
-const SOCIAL_TASKS = [
-  { id: "telegram", label: "Telegram",    actionText: "Follow / Subscribe", color: "#0077b6", points: 1 },
-  { id: "youtube",  label: "YouTube",     actionText: "Follow / Subscribe", color: "#d90429", points: 1 },
-  { id: "x",        label: "X / Twitter", actionText: "Follow / Subscribe", color: "#222222", points: 1 },
-  { id: "facebook", label: "Facebook",    actionText: "Follow / Subscribe", color: "#1d4ed8", points: 1 }
-];
-
-let currentUser = null;
-let unsubscribeUser = null;
-let authMode = "login"; // "login" | "signup"
-let userData = {
-  name: "",
-  email: "",
-  points: 0,
-  sessions: 0,
-  streak: 0,
-  lastSessionAt: 0,
-  completedTasks: {},
-  createdAt: 0
-};
-
-// Timed verification states using Date.now() + visibilitychange
-const socialTimers = {}; // { [id]: { startedAt, ready, intervalId } }
-let smartAdState = { startedAt: 0, ready: false, intervalId: null };
-
-const $ = (id) => document.getElementById(id);
-
-let toastTimer;
-function msg(text) {
-  $("msg").textContent = text;
-  $("msg").hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $("msg").hidden = true; }, 3200);
-}
-
-/* ==========================================================
-   AUTH FLOW
-   ========================================================== */
-$("tab-login").onclick = () => {
-  authMode = "login";
-  $("tab-login").classList.add("active");
-  $("tab-signup").classList.remove("active");
-  $("name-field").hidden = true;
-  $("auth-submit").textContent = "Sign In";
-  $("auth-err").textContent = "";
-};
-
-$("tab-signup").onclick = () => {
-  authMode = "signup";
-  $("tab-signup").classList.add("active");
-  $("tab-login").classList.remove("active");
-  $("name-field").hidden = false;
-  $("auth-submit").textContent = "Create Account";
-  $("auth-err").textContent = "";
-};
-
-$("auth-form").onsubmit = async (e) => {
-  e.preventDefault();
-  $("auth-err").textContent = "";
-  const email = $("auth-email").value.trim();
-  const pass = $("auth-pass").value;
-  const name = $("auth-name").value.trim() || email.split("@")[0];
-  $("auth-submit").disabled = true;
-
-  try {
-    if (authMode === "signup") {
-      const cred = await createUserWithEmailAndPassword(auth, email, pass);
-      await updateProfile(cred.user, { displayName: name });
-      await setDoc(userDocRef(cred.user.uid), {
-        name,
-        email,
-        points: 0,
-        sessions: 0,
-        streak: 0,
-        lastSessionAt: 0,
-        completedTasks: {},
-        createdAt: Date.now()
-      });
-      msg("Account created! Welcome to AMAN.");
-    } else {
-      await signInWithEmailAndPassword(auth, email, pass);
-      msg("Signed in successfully.");
-    }
-  } catch (err) {
-    $("auth-err").textContent = err.message || "Authentication failed.";
-  } finally {
-    $("auth-submit").disabled = false;
-  }
-};
-
-$("logout-btn").onclick = async () => {
-  try {
-    await signOut(auth);
-    msg("Logged out.");
-  } catch (err) {
-    msg("Failed to log out.");
-  }
-};
-
-onAuthStateChanged(auth, async (user) => {
-  if (unsubscribeUser) {
-    unsubscribeUser();
-    unsubscribeUser = null;
-  }
-
-  currentUser = user;
-  if (!user) {
-    $("auth-overlay").hidden = false;
-    $("subhead").textContent = "Stay safe, stay active · Sign in to sync";
-    return;
-  }
-
-  $("auth-overlay").hidden = true;
-  $("subhead").textContent = "Stay safe, stay active · Synced";
-
-  const ref = userDocRef(user.uid);
-  try {
-    const snap = await getDoc(ref);
-    if (!snap.exists()) {
-      await setDoc(ref, {
-        name: user.displayName || (user.email ? user.email.split("@")[0] : "AMAN User"),
-        email: user.email || "",
-        points: 0,
-        sessions: 0,
-        streak: 0,
-        lastSessionAt: 0,
-        completedTasks: {},
-        createdAt: Date.now()
-      });
-    }
-  } catch (err) {
-    console.error("Init doc error:", err);
-  }
-
-  // Real-time sync with Firestore
-  unsubscribeUser = onSnapshot(
-    ref,
-    (snap) => {
-      if (snap.exists()) {
-        userData = {
-          name: "",
-          email: user.email || "",
-          points: 0,
-          sessions: 0,
-          streak: 0,
-          lastSessionAt: 0,
-          completedTasks: {},
-          createdAt: 0,
-          ...snap.data()
-        };
-        draw();
-        renderBadges();
-        renderSocialTasks();
-        renderCheckin();
+    const SOCIAL_META = [
+      {
+        id: "telegram",
+        label: "Open Telegram",
+        bg: "#0284c7",
+        svg: '<path d="M21.6 4.6 2.8 11.8c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 11.2-7.1c.5-.3 1-.1.6.2l-9.1 8.2-.3 4.9c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.5c.3-1.2-.5-1.7-1.4-1.2Z"/>'
+      },
+      {
+        id: "youtube",
+        label: "Open YouTube",
+        bg: "#dc2626",
+        svg: '<path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.7 12 4.7 12 4.7s-5.8 0-7.6.5a2.8 2.8 0 0 0-2 2A29.5 29.5 0 0 0 2 12a29.5 29.5 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.8.5 7.6.5 7.6.5s5.8 0 7.6-.5a2.8 2.8 0 0 0 2-2A29.5 29.5 0 0 0 22 12a29.5 29.5 0 0 0-.4-4.8ZM10 15.2V8.8l5.4 3.2-5.4 3.2Z"/>'
+      },
+      {
+        id: "x",
+        label: "Open X",
+        bg: "#111827",
+        svg: '<path d="M18.2 3h3.1l-6.8 7.8L22.5 21h-6.3l-4.9-6.4L5.7 21H2.6l7.3-8.4L2.2 3h6.4l4.4 5.9L18.2 3Zm-1.1 16.1h1.7L7.7 4.8H5.9l11.2 14.3Z"/>'
+      },
+      {
+        id: "facebook",
+        label: "Open Facebook",
+        bg: "#1d4ed8",
+        svg: '<path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.7v3.2h2.8V21h3Z"/>'
       }
-    },
-    (err) => {
-      console.error("Snapshot error:", err);
-      msg("Could not sync data from server.");
+    ];
+
+    const ANTI_SCAM_TIPS = [
+      "Never share your OTP, PIN, or seed phrase with anyone claiming to be AMAN support.",
+      "Always verify the domain name before signing in or connecting any wallet.",
+      "Fake giveaways asking for upfront fees or deposits are always scams.",
+      "Enable two-factor authentication (2FA) on your email and social accounts.",
+      "Official announcements are published only on verified AMAN channels."
+    ];
+
+    const MINE_MS = 6 * 60 * 60 * 1000;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const LOCAL_KEY = "aman_network_state_v1";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCBQdhOaJOI_HSHZpWcKy-dHxZycO7mDJQ",
+      authDomain: "aman-token.firebaseapp.com",
+      projectId: "aman-token",
+      storageBucket: "aman-token.firebasestorage.app",
+      messagingSenderId: "1016188941784",
+      appId: "1:1016188941784:web:57aaa869ac8c176a126ead",
+      measurementId: "G-8189KN2NJ1"
+    };
+
+    let auth = null;
+    let db = null;
+    let firebaseReady = false;
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      firebaseReady = true;
+    } catch (err) {
+      console.warn("Firebase init fallback to localStorage:", err);
     }
-  );
 
-  loadLeaderboard();
-});
-
-/* ==========================================================
-   HOME UI & 6-HOUR SESSION LOGIC
-   ========================================================== */
-function getActiveStreak() {
-  if (!userData.lastSessionAt) return 0;
-  return Date.now() - userData.lastSessionAt < 2 * DAY_MS ? (userData.streak || 0) : 0;
-}
-
-function draw() {
-  const now = Date.now();
-  const last = userData.lastSessionAt || 0;
-  const elapsed = last ? Math.min(now - last, SESSION_MS) : 0;
-  const remaining = last ? Math.max(0, SESSION_MS - elapsed) : 0;
-  const isRunning = last > 0 && remaining > 0;
-  const pendingReward = last > 0 && !isRunning ? 1 : 0;
-  const remPct = isRunning ? Math.ceil((remaining / SESSION_MS) * 100) : 0;
-
-  $("n").textContent = (userData.points || 0) + pendingReward;
-  $("c").textContent = userData.sessions || 0;
-  $("k").textContent = getActiveStreak() + "d";
-  $("f").style.width = (isRunning ? remPct : 0) + "%";
-  $("pc").textContent = isRunning ? `${remPct}% · ${formatCountdown(remaining)}` : "0% · Ready";
-  $("t").textContent = isRunning ? formatCountdown(remaining) : "Ready";
-  $("go").disabled = isRunning || !currentUser;
-  $("go").textContent = isRunning ? "On" : "Start";
-
-  $("prof-name").textContent = userData.name || "—";
-  $("prof-email").textContent = userData.email || "—";
-  if (document.activeElement !== $("nm")) {
-    $("nm").value = userData.name || "";
-  }
-}
-
-$("go").onclick = async () => {
-  if (!currentUser) {
-    $("auth-overlay").hidden = false;
-    return;
-  }
-  const now = Date.now();
-  const last = userData.lastSessionAt || 0;
-  if (last && now - last < SESSION_MS) return;
-
-  // Award +1 point cleanly when a completed 6h session rolls over
-  const addedPoint = last && now - last >= SESSION_MS ? 1 : 0;
-  const nextStreak = last && now - last < 2 * DAY_MS ? (userData.streak || 0) + 1 : 1;
-
-  try {
-    await updateDoc(userDocRef(currentUser.uid), {
-      points: (userData.points || 0) + addedPoint,
-      sessions: (userData.sessions || 0) + 1,
-      streak: nextStreak,
-      lastSessionAt: now
-    });
-    showRandomTip();
-    msg(addedPoint ? "6h session complete (+1 pt)! New session started." : "6h session started!");
-    loadLeaderboard();
-  } catch (err) {
-    msg("Error starting session.");
-  }
-};
-
-/* ==========================================================
-   AD NETWORK INTEGRATION (30s ADSTERRA SMART LINK)
-   ========================================================== */
-function resetSmartAdUI() {
-  if (smartAdState.intervalId) {
-    clearInterval(smartAdState.intervalId);
-    smartAdState.intervalId = null;
-  }
-  smartAdState = { startedAt: 0, ready: false, cancelled: false, leftTab: false, intervalId: null };
-  $("ad-lock-overlay").hidden = true;
-  $("ad-lock-cancel").hidden = true;
-  $("ad-lock-countdown").textContent = "30s";
-  $("ad-lock-progress").style.width = "100%";
-  $("ad-lock-note").textContent = "Do not return early or close this page before 30 seconds, otherwise your reward will be cancelled.";
-  $("watch-ad-btn").disabled = false;
-  $("watch-ad-btn").textContent = "Watch Ad";
-  $("claim-ad-btn").disabled = true;
-  $("claim-ad-btn").textContent = "Claim +1 Token";
-  $("ad-badge").textContent = "+1 Token";
-  $("ad-badge").classList.remove("done");
-}
-
-function cancelSmartAdEarly(reason) {
-  if (!smartAdState.startedAt || smartAdState.ready || smartAdState.cancelled) return;
-  if (smartAdState.intervalId) {
-    clearInterval(smartAdState.intervalId);
-    smartAdState.intervalId = null;
-  }
-  smartAdState.cancelled = true;
-  $("ad-lock-countdown").textContent = "Cancelled";
-  $("ad-lock-progress").style.width = "0%";
-  $("ad-lock-note").textContent = reason || "You returned before 30 seconds! Reward cancelled. Please stay on the ad for the full 30 seconds.";
-  $("ad-lock-cancel").hidden = false;
-  $("watch-ad-btn").disabled = false;
-  $("watch-ad-btn").textContent = "Watch Ad";
-  msg("Returned early! Stay 30s on the ad to earn +1 Token.");
-}
-
-async function finishSmartAdReward() {
-  if (smartAdState.intervalId) {
-    clearInterval(smartAdState.intervalId);
-    smartAdState.intervalId = null;
-  }
-  smartAdState.ready = true;
-  $("ad-lock-countdown").textContent = "0s";
-  $("ad-lock-progress").style.width = "0%";
-  $("ad-lock-overlay").hidden = true;
-
-  if (!currentUser) {
-    resetSmartAdUI();
-    return;
-  }
-  try {
-    await updateDoc(userDocRef(currentUser.uid), {
-      points: (userData.points || 0) + 1
-    });
-    resetSmartAdUI();
-    msg("30 seconds complete! +1 Token added to your balance.");
-    loadLeaderboard();
-  } catch (err) {
-    $("claim-ad-btn").disabled = false;
-    $("ad-badge").textContent = "Ready!";
-    $("ad-badge").classList.add("done");
-    msg("30s complete! Click Claim +1 Token to retry saving.");
-  }
-}
-
-$("ad-lock-cancel").onclick = () => resetSmartAdUI();
-
-document.addEventListener("visibilitychange", () => {
-  if (!smartAdState.startedAt || smartAdState.ready || smartAdState.cancelled) return;
-  if (document.hidden) {
-    smartAdState.leftTab = true;
-  } else if (smartAdState.leftTab) {
-    const elapsed = Date.now() - smartAdState.startedAt;
-    if (elapsed < 30000) {
-      cancelSmartAdEarly("You returned before 30 seconds were completed! Reward cancelled. Please try again.");
-    } else {
-      finishSmartAdReward();
+    const $ = (id) => document.getElementById(id);
+    let toastTimer = null;
+    function showToast(text) {
+      const el = $("toast");
+      el.textContent = text;
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
     }
-  }
-});
 
-$("watch-ad-btn").onclick = () => {
-  if (!currentUser) {
-    $("auth-overlay").hidden = false;
-    return;
-  }
-  if (smartAdState.intervalId) clearInterval(smartAdState.intervalId);
-
-  const startedAt = Date.now();
-  smartAdState = { startedAt, ready: false, cancelled: false, leftTab: false, intervalId: null };
-  window.open(SMART_LINK, "_blank", "noopener");
-
-  $("ad-lock-overlay").hidden = false;
-  $("ad-lock-cancel").hidden = true;
-  $("ad-lock-countdown").textContent = "30s";
-  $("ad-lock-progress").style.width = "100%";
-  $("ad-lock-note").textContent = "Do not return early or close this page before 30 seconds, otherwise your reward will be cancelled.";
-
-  $("watch-ad-btn").disabled = true;
-  $("claim-ad-btn").disabled = true;
-  $("watch-ad-btn").textContent = "30s...";
-
-  smartAdState.intervalId = setInterval(() => {
-    const elapsed = Date.now() - smartAdState.startedAt;
-    const remMs = Math.max(0, 30000 - elapsed);
-    const remSec = Math.ceil(remMs / 1000);
-    const pct = (remMs / 30000) * 100;
-
-    $("ad-lock-countdown").textContent = remSec + "s";
-    $("ad-lock-progress").style.width = pct + "%";
-    $("watch-ad-btn").textContent = remSec + "s...";
-
-    if (elapsed >= 30000) {
-      finishSmartAdReward();
+    function dayKey(ts = Date.now()) {
+      const d = new Date(ts);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
-  }, 250);
-};
 
-$("claim-ad-btn").onclick = async () => {
-  if (!currentUser || !smartAdState.ready) return;
-  $("claim-ad-btn").disabled = true;
-  try {
-    await updateDoc(userDocRef(currentUser.uid), {
-      points: (userData.points || 0) + 1
+    function prevDayKey(ts = Date.now()) {
+      return dayKey(ts - DAY_MS);
+    }
+
+    function makeRefCode(seed = "") {
+      const base = (seed || "AMAN").replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 5) || "AMAN";
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `${base}${rand}`;
+    }
+
+    function defaultState() {
+      return {
+        name: "AMAN Explorer",
+        email: "local@aman.network",
+        tokens: 0,
+        cycles: 0,
+        lastMineAt: 0,
+        giftClaimed: false,
+        checkinStreak: 0,
+        lastCheckinDay: "",
+        referrals: 0,
+        appliedReferral: "",
+        refCode: makeRefCode("AMAN"),
+        socialDone: {}
+      };
+    }
+
+    let state = loadLocalState();
+    let currentUser = null;
+    let unsubDoc = null;
+    let authMode = "login";
+    let tipIndex = 0;
+    let pendingGiftAfterAuth = false;
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    async function persistState(patch) {
+      state = { ...state, ...patch };
+      saveLocalState();
+      renderAll();
+
+      if (firebaseReady && currentUser && db) {
+        try {
+          const ref = doc(db, "users", currentUser.uid);
+          await setDoc(ref, state, { merge: true });
+        } catch (err) {
+          console.warn("Firestore sync warning:", err);
+        }
+      }
+    }
+
+    function formatTokens(val) {
+      return Number(val || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+
+    function formatHMS(ms) {
+      const total = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      return `${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+    }
+
+    function computeCheckinStreak() {
+      const today = dayKey();
+      const yesterday = prevDayKey();
+      if (state.lastCheckinDay === today || state.lastCheckinDay === yesterday) {
+        return Math.min(7, Number(state.checkinStreak || 0));
+      }
+      return 0;
+    }
+
+    function renderCheckinUI() {
+      const today = dayKey();
+      const activeStreak = computeCheckinStreak();
+      const claimedToday = state.lastCheckinDay === today;
+      const completedCount = claimedToday ? Math.max(1, activeStreak) : activeStreak;
+
+      const wrap = $("streak-circles");
+      wrap.innerHTML = "";
+      for (let i = 1; i <= 7; i++) {
+        const isDone = i <= completedCount;
+        const isToday = !claimedToday && i === activeStreak + 1;
+        const div = document.createElement("div");
+        div.className = `day-circle${isDone ? " done" : ""}${isToday ? " today" : ""}`;
+        div.innerHTML = `<i>${isDone ? "✓" : i}</i><span>D${i}</span>`;
+        wrap.appendChild(div);
+      }
+
+      const btn = $("checkin-btn");
+      const pill = $("checkin-pill");
+      if (claimedToday) {
+        btn.disabled = true;
+        btn.textContent = `Checked In Today (Day ${completedCount}/7)`;
+        pill.textContent = "Claimed";
+        pill.classList.add("done");
+      } else {
+        btn.disabled = false;
+        const nextDay = activeStreak + 1;
+        btn.textContent = `Claim Day ${nextDay} Check-In (+0.5 Token)`;
+        pill.textContent = "+0.5 Token";
+        pill.classList.remove("done");
+      }
+    }
+
+    // 10s Social Verification Timers
+    const socialTimers = {};
+    function renderSocialTasks() {
+      const container = $("social-tasks-container");
+      container.innerHTML = "";
+
+      SOCIAL_META.forEach((item) => {
+        const done = Boolean(state.socialDone && state.socialDone[item.id]);
+        const timer = socialTimers[item.id];
+        const row = document.createElement("div");
+        row.className = "social-row";
+
+        const brand = document.createElement("div");
+        brand.className = "social-brand";
+        brand.innerHTML = `
+          <div class="social-logo" style="background:${item.bg}">
+            <svg viewBox="0 0 24 24" aria-hidden="true">${item.svg}</svg>
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:0.9rem">${item.label}</div>
+            <div style="font-size:0.74rem;color:var(--mute)">${done ? "Completed (+1 Token)" : "Reward: +1 Token"}</div>
+          </div>
+        `;
+
+        const actionBtn = document.createElement("button");
+        actionBtn.type = "button";
+        actionBtn.className = done ? "btn btn-ok btn-sm" : "btn btn-sec btn-sm";
+
+        if (done) {
+          actionBtn.disabled = true;
+          actionBtn.textContent = "✓ Claimed";
+        } else if (timer && timer.ready) {
+          actionBtn.textContent = "Verify +1";
+          actionBtn.onclick = async () => {
+            const nextDone = { ...(state.socialDone || {}), [item.id]: true };
+            await persistState({
+              tokens: Number(state.tokens || 0) + 1,
+              socialDone: nextDone
+            });
+            showToast(`${item.label} verified! +1 Token credited.`);
+          };
+        } else if (timer && timer.startedAt) {
+          const rem = Math.max(0, Math.ceil((10000 - (Date.now() - timer.startedAt)) / 1000));
+          actionBtn.disabled = true;
+          actionBtn.textContent = `${rem}s...`;
+        } else {
+          actionBtn.textContent = "Open & Verify";
+          actionBtn.onclick = () => {
+            const url = SOCIAL_LINKS[item.id];
+            if (url) window.open(url, "_blank", "noopener");
+            const startedAt = Date.now();
+            socialTimers[item.id] = { startedAt, ready: false };
+            renderSocialTasks();
+
+            const iv = setInterval(() => {
+              const elapsed = Date.now() - startedAt;
+              if (elapsed >= 10000) {
+                clearInterval(iv);
+                socialTimers[item.id] = { startedAt, ready: true };
+                renderSocialTasks();
+              } else {
+                renderSocialTasks();
+              }
+            }, 400);
+          };
+        }
+
+        row.appendChild(brand);
+        row.appendChild(actionBtn);
+        container.appendChild(row);
+      });
+    }
+
+    function renderAll() {
+      const now = Date.now();
+      const last = Number(state.lastMineAt || 0);
+      const elapsed = last ? Math.max(0, now - last) : MINE_MS;
+      const isMining = last > 0 && elapsed < MINE_MS;
+      const remaining = isMining ? MINE_MS - elapsed : 0;
+      const pct = isMining ? Math.max(0, Math.min(100, (remaining / MINE_MS) * 100)) : 0;
+
+      $("balance-val").textContent = formatTokens(state.tokens);
+      $("stat-cycles").textContent = String(state.cycles || 0);
+      $("stat-streak").textContent = `${computeCheckinStreak()}d`;
+      $("stat-refs").textContent = String(state.referrals || 0);
+
+      $("orb-ring").classList.toggle("mining", isMining);
+      $("orb-mine-btn").disabled = isMining;
+      $("orb-label").textContent = isMining ? "MINING" : "START MINE";
+      $("orb-sub").textContent = isMining ? formatHMS(remaining) : "+2 Tokens / 6h";
+
+      const timerLabel = isMining ? formatHMS(remaining) : "Ready";
+      $("home-timer-text").textContent = timerLabel;
+      $("mine-progress-fill").style.width = `${pct.toFixed(1)}%`;
+      $("mine-progress-text").textContent = isMining
+        ? `${Math.ceil(pct)}% · ${formatHMS(remaining)}`
+        : "0% · Ready to Mine";
+
+      $("mine-tab-countdown").textContent = timerLabel;
+      $("mine-tab-fill").style.width = `${pct.toFixed(1)}%`;
+      $("mine-tab-pct").textContent = `${Math.ceil(pct)}%`;
+      $("mine-tab-btn").disabled = isMining;
+      $("mine-tab-btn").textContent = isMining ? `Mining Active (${formatHMS(remaining)})` : "Start 6h Mining (+2 Tokens)";
+
+      $("prof-name").textContent = state.name || "AMAN Explorer";
+      $("prof-email").textContent = state.email || "local@aman.network";
+      if (document.activeElement !== $("display-name-input")) {
+        $("display-name-input").value = state.name || "";
+      }
+
+      const refCode = state.refCode || "AMAN1000";
+      const baseUrl = `${location.origin}${location.pathname}`;
+      $("ref-code-input").value = refCode;
+      $("ref-link-input").value = `${baseUrl}?ref=${encodeURIComponent(refCode)}`;
+      if (state.appliedReferral) {
+        $("apply-ref-input").value = state.appliedReferral;
+        $("apply-ref-input").disabled = true;
+        $("apply-ref-btn").disabled = true;
+        $("apply-ref-btn").textContent = "Applied";
+      }
+
+      renderCheckinUI();
+      renderSocialTasks();
+    }
+
+    // Lucky Gift Box Burst (+10 Tokens)
+    function spawnConfettiBurst() {
+      const stage = $("gift-stage");
+      stage.querySelectorAll(".confetti-piece").forEach((n) => n.remove());
+      const colors = ["#fbbf24", "#38bdf8", "#f472b6", "#4ade80", "#c084fc", "#fb7185"];
+      for (let i = 0; i < 28; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.35;
+        const dist = 65 + Math.random() * 85;
+        piece.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        piece.style.setProperty("--dy", `${Math.sin(angle) * dist - 20}px`);
+        piece.style.setProperty("--rot", `${Math.floor(Math.random() * 540 - 270)}deg`);
+        piece.style.setProperty("--col", colors[i % colors.length]);
+        piece.style.setProperty("--sz", `${7 + Math.random() * 6}px`);
+        piece.style.setProperty("--h", i % 3 === 0 ? "18px" : "9px");
+        piece.style.setProperty("--rad", i % 4 === 0 ? "50%" : "3px");
+        stage.appendChild(piece);
+      }
+    }
+
+    function openGiftModal() {
+      const modal = $("gift-modal");
+      modal.classList.remove("gift-open");
+      $("claim-gift-btn").disabled = false;
+      $("claim-gift-btn").textContent = "Open & Claim +10 Tokens";
+      $("gift-overlay").hidden = false;
+    }
+
+    $("claim-gift-btn").onclick = async () => {
+      const btn = $("claim-gift-btn");
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = "Opening...";
+      $("gift-modal").classList.add("gift-open");
+      spawnConfettiBurst();
+
+      await persistState({
+        tokens: Number(state.tokens || 0) + 10,
+        giftClaimed: true
+      });
+      showToast("Lucky Gift Box opened! +10 Tokens credited.");
+
+      setTimeout(() => {
+        $("gift-overlay").hidden = true;
+      }, 1500);
+    };
+
+    // Mining Action (+2 Tokens immediately on click)
+    async function startMiningCycle() {
+      const now = Date.now();
+      const last = Number(state.lastMineAt || 0);
+      if (last && now - last < MINE_MS) {
+        showToast("Mining cycle is already running.");
+        return;
+      }
+
+      const isFirstMine = !state.giftClaimed && Number(state.cycles || 0) === 0;
+      await persistState({
+        tokens: Number(state.tokens || 0) + 2,
+        cycles: Number(state.cycles || 0) + 1,
+        lastMineAt: now
+      });
+      showToast("Mining started! +2 Tokens awarded.");
+
+      if (isFirstMine) {
+        openGiftModal();
+      }
+    }
+
+    $("orb-mine-btn").onclick = startMiningCycle;
+    $("mine-tab-btn").onclick = startMiningCycle;
+
+    // Daily Check-In (+0.5 Token)
+    $("checkin-btn").onclick = async () => {
+      const today = dayKey();
+      if (state.lastCheckinDay === today) {
+        showToast("Already checked in today.");
+        return;
+      }
+      const activeStreak = computeCheckinStreak();
+      const nextStreak = activeStreak >= 7 ? 1 : activeStreak + 1;
+      await persistState({
+        tokens: Number(state.tokens || 0) + 0.5,
+        checkinStreak: nextStreak,
+        lastCheckinDay: today
+      });
+      showToast(`Day ${nextStreak} check-in complete! +0.5 Token.`);
+    };
+
+    // 30-Second Blurred Watch Ad (+1 Token, unlimited replays)
+    let adSession = { active: false, startedAt: 0, leftTab: false, intervalId: null, finished: false };
+
+    function resetAdSession() {
+      if (adSession.intervalId) clearInterval(adSession.intervalId);
+      adSession = { active: false, startedAt: 0, leftTab: false, intervalId: null, finished: false };
+      $("ad-blur-overlay").hidden = true;
+      $("ad-close-btn").hidden = true;
+    }
+
+    async function completeAdReward() {
+      if (adSession.finished) return;
+      adSession.finished = true;
+      if (adSession.intervalId) clearInterval(adSession.intervalId);
+      $("ad-timer-val").textContent = "0s";
+      $("ad-bar-fill").style.width = "0%";
+      await persistState({ tokens: Number(state.tokens || 0) + 1 });
+      showToast("30 seconds complete! +1 Token credited.");
+      setTimeout(resetAdSession, 700);
+    }
+
+    function cancelAdReward(reason) {
+      if (adSession.finished) return;
+      if (adSession.intervalId) clearInterval(adSession.intervalId);
+      adSession.active = false;
+      $("ad-timer-val").textContent = "Cancelled";
+      $("ad-bar-fill").style.width = "0%";
+      $("ad-status-note").textContent = reason;
+      $("ad-close-btn").hidden = false;
+      showToast("Returned early! Reward cancelled.");
+    }
+
+    $("ad-close-btn").onclick = resetAdSession;
+
+    document.addEventListener("visibilitychange", () => {
+      if (!adSession.active || adSession.finished) return;
+      if (document.hidden) {
+        adSession.leftTab = true;
+      } else if (adSession.leftTab) {
+        const elapsed = Date.now() - adSession.startedAt;
+        if (elapsed < 30000) {
+          cancelAdReward("You returned before 30 seconds. Reward cancelled.");
+        } else {
+          completeAdReward();
+        }
+      }
     });
-    resetSmartAdUI();
-    msg("Bonus +1 Token credited for watching the ad!");
-    loadLeaderboard();
-  } catch (err) {
-    msg("Failed to credit ad reward.");
-    $("claim-ad-btn").disabled = false;
-  }
-};
 
-/* ==========================================================
-   NAVIGATION, LINKS & SHARE
-   ========================================================== */
-const tabs = document.querySelectorAll("nav [data-v]");
-tabs.forEach((b) => {
-  b.onclick = () => {
-    tabs.forEach((x) => {
-      const on = x === b;
-      x.setAttribute("aria-selected", on);
-      $(x.dataset.v).hidden = !on;
+    $("watch-ad-btn").onclick = () => {
+      resetAdSession();
+      window.open(AD_SMART_LINK, "_blank", "noopener");
+      const startedAt = Date.now();
+      adSession = { active: true, startedAt, leftTab: false, intervalId: null, finished: false };
+
+      $("ad-blur-overlay").hidden = false;
+      $("ad-close-btn").hidden = true;
+      $("ad-timer-val").textContent = "30s";
+      $("ad-bar-fill").style.width = "100%";
+      $("ad-status-note").textContent = "Do not return early or your reward will be cancelled.";
+
+      adSession.intervalId = setInterval(() => {
+        const elapsed = Date.now() - startedAt;
+        const remMs = Math.max(0, 30000 - elapsed);
+        $("ad-timer-val").textContent = `${Math.ceil(remMs / 1000)}s`;
+        $("ad-bar-fill").style.width = `${(remMs / 30000) * 100}%`;
+        if (elapsed >= 30000) {
+          completeAdReward();
+        }
+      }, 250);
+    };
+
+    // Navigation (4 buttons)
+    const navButtons = Array.from(document.querySelectorAll("nav button[data-nav]"));
+    navButtons.forEach((btn) => {
+      btn.onclick = () => {
+        const target = btn.dataset.nav;
+        navButtons.forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+        ["tab-home", "tab-missions", "tab-mine", "tab-profile"].forEach((id) => {
+          $(id).hidden = id !== target;
+        });
+      };
     });
-    if (b.dataset.v === "home") showRandomTip();
-    if (b.dataset.v === "trophy") loadLeaderboard();
-  };
-});
 
-document.querySelectorAll("[data-s]").forEach((b) => {
-  b.onclick = () => {
-    const u = LINKS[b.dataset.s];
-    u ? window.open(u, "_blank", "noopener") : msg("Link not added yet");
-  };
-});
+    // Tips, Share, Profile & Referrals
+    function renderTip() {
+      $("scam-tip-text").textContent = ANTI_SCAM_TIPS[tipIndex % ANTI_SCAM_TIPS.length];
+    }
+    $("next-tip-btn").onclick = () => {
+      tipIndex = (tipIndex + 1) % ANTI_SCAM_TIPS.length;
+      renderTip();
+    };
 
-function share() {
-  const u = location.href;
-  if (navigator.share) {
-    navigator.share({ title: "AMAN Network", url: u }).catch(() => msg(u));
-  } else {
-    const temp = document.createElement("input");
-    temp.value = u;
-    document.body.appendChild(temp);
-    temp.select();
-    document.execCommand("copy");
-    document.body.removeChild(temp);
-    msg("Link copied");
-  }
-}
+    function shareInvite() {
+      const link = $("ref-link-input").value || location.href;
+      if (navigator.share) {
+        navigator.share({ title: "AMAN Network", text: "Join AMAN Network with my invite link:", url: link }).catch(() => {});
+      } else {
+        copyText(link, "Invite link copied!");
+      }
+    }
 
-$("share").onclick = $("inv").onclick = share;
-$("bell").onclick = () => msg($("go").disabled ? "Session running. " + $("t").textContent : "Your session is ready to start");
-$("next-tip-btn").onclick = showRandomTip;
+    function copyText(text, doneMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(doneMsg)).catch(() => fallbackCopy(text, doneMsg));
+      } else {
+        fallbackCopy(text, doneMsg);
+      }
+    }
+    function fallbackCopy(text, doneMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(doneMsg);
+    }
 
-showRandomTip();
-renderSocialTasks();
-renderBadges();
-renderCheckin();
-setInterval(() => { draw(); renderCheckin(); }, 1000);
-</script>
+    $("btn-share").onclick = shareInvite;
+    $("copy-ref-btn").onclick = () => copyText($("ref-link-input").value, "Referral link copied!");
+    $("btn-status").onclick = () => showToast($("home-timer-text").textContent);
+
+    $("save-name-btn").onclick = async () => {
+      const nextName = $("display-name-input").value.trim() || "AMAN Explorer";
+      await persistState({ name: nextName });
+      if (firebaseReady && auth && auth.currentUser) {
+        try { await updateProfile(auth.currentUser, { displayName: nextName }); } catch {}
+      }
+      showToast("Display name updated.");
+    };
+
+    $("apply-ref-btn").onclick = async () => {
+      const code = $("apply-ref-input").value.trim().toUpperCase();
+      if (!code) return showToast("Enter a referral code first.");
+      if (code === (state.refCode || "").toUpperCase()) return showToast("You cannot use your own code.");
+      if (state.appliedReferral) return showToast("Referral already applied.");
+      await persistState({
+        appliedReferral: code,
+        referrals: Number(state.referrals || 0) + 1,
+        tokens: Number(state.tokens || 0) + 5
+      });
+      showToast("Referral applied! +5 Tokens credited.");
+    };
+
+    // Auth Modal Controls
+    $("auth-tab-login").onclick = () => {
+      authMode = "login";
+      $("auth-tab-login").classList.add("active");
+      $("auth-tab-signup").classList.remove("active");
+      $("auth-name-wrap").hidden = true;
+      $("auth-error").textContent = "";
+    };
+    $("auth-tab-signup").onclick = () => {
+      authMode = "signup";
+      $("auth-tab-signup").classList.add("active");
+      $("auth-tab-login").classList.remove("active");
+      $("auth-name-wrap").hidden = false;
+      $("auth-error").textContent = "";
+    };
+    $("auth-guest-btn").onclick = () => {
+      $("auth-overlay").hidden = true;
+      showToast("Offline mode active (saved locally).");
+    };
+
+    $("auth-form").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!firebaseReady || !auth) {
+        $("auth-error").textContent = "Firebase unavailable; use Offline mode.";
+        return;
+      }
+      const email = $("auth-email").value.trim();
+      const pass = $("auth-pass").value;
+      const name = $("auth-name").value.trim() || email.split("@")[0];
+      $("auth-error").textContent = "";
+      $("auth-submit-btn").disabled = true;
+
+      try {
+        if (authMode === "signup") {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await updateProfile(cred.user, { displayName: name });
+          const fresh = { ...defaultState(), name, email, refCode: makeRefCode(name) };
+          await setDoc(doc(db, "users", cred.user.uid), fresh, { merge: true });
+          state = fresh;
+          saveLocalState();
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+        $("auth-overlay").hidden = true;
+        showToast("Synced with AMAN cloud.");
+      } catch (err) {
+        $("auth-error").textContent = err.message || "Authentication error.";
+      } finally {
+        $("auth-submit-btn").disabled = false;
+      }
+    };
+
+    $("sign-out-btn").onclick = async () => {
+      if (firebaseReady && auth && currentUser) {
+        try { await signOut(auth); } catch {}
+      }
+      $("auth-overlay").hidden = false;
+      showToast("Signed out.");
+    };
+
+    // URL ?ref= capture
+    const urlRef = new URLSearchParams(location.search).get("ref");
+    if (urlRef && !state.appliedReferral) {
+      $("apply-ref-input").value = urlRef.trim().toUpperCase();
+    }
+
+    // Firebase Auth & Firestore Sync
+    if (firebaseReady && auth && db) {
+      onAuthStateChanged(auth, async (user) => {
+        if (unsubDoc) { unsubDoc(); unsubDoc = null; }
+        currentUser = user;
+        if (!user) {
+          $("subhead").textContent = "Network · Local Fallback";
+          return;
+        }
+        $("subhead").textContent = "Network · Cloud Synced";
+        const ref = doc(db, "users", user.uid);
+        try {
+          const snap = await getDoc(ref);
+          if (!snap.exists()) {
+            const seed = {
+              ...defaultState(),
+              name: user.displayName || (user.email ? user.email.split("@")[0] : "AMAN User"),
+              email: user.email || "",
+              refCode: makeRefCode(user.displayName || "AMAN")
+            };
+            await setDoc(ref, seed);
+          }
+          unsubDoc = onSnapshot(ref, (docSnap) => {
+            if (docSnap.exists()) {
+              state = { ...defaultState(), ...state, ...docSnap.data() };
+              saveLocalState();
+              renderAll();
+            }
+          });
+        } catch (err) {
+          console.warn("Firestore listener fallback:", err);
+        }
+      });
+    }
+
+    renderTip();
+    renderAll();
+    setInterval(renderAll, 1000);
+  </script>
 </body>
 </html>
