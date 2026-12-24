@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AMAN Network</title>
+<meta name="claude:search" content="AMAN Network is a mobile web app with a shield orb, 24-hour session tracker, Firebase auth & Firestore database, task verification, leaderboard, and rewarded ads.">
+<style>
+:root{--bg:#eefaf7;--card:#fff;--ink:#07352f;--mute:#5d7d77;--a:#079c7c;--deep:#064c43;--line:#d3ebe5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#061715;--card:#0e2824;--ink:#e8fbf6;--mute:#8fb5ad;--a:#2fdcb2;--deep:#0d4a40;--line:#1d453e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#061715;--card:#0e2824;--ink:#e8fbf6;--mute:#8fb5ad;--a:#2fdcb2;--deep:#0d4a40;--line:#1d453e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif}
+main{max-width:420px;margin:auto;padding:14px 14px 115px}
+header b{font-size:1.6rem;letter-spacing:3px;background:linear-gradient(90deg,#0096c7,#7b3cff,#ff3d8b);-webkit-background-clip:text;color:transparent}
+header div,small,.m{color:var(--mute)}
+header button{float:right;border:0;border-radius:50%;width:42px;height:42px;margin-left:8px;background:linear-gradient(135deg,#00e0ff,#7b3cff);color:#fff;font-size:1.1rem}
+.orb{width:200px;height:200px;margin:20px auto;border-radius:50%;display:grid;place-items:center;border:14px solid var(--card);background:conic-gradient(#00e0ff,#7b3cff,#ff3d8b,#ffb300,#00e0ff);box-shadow:0 0 40px #7b3cff}
+.orb svg{width:150px;height:150px}
+.bal{background:linear-gradient(120deg,#4361ee,#7209b7,#c9186b);color:#fff;border-radius:22px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.bal b{display:block;font-size:2.4rem;line-height:1.1}
+.bal span{color:#fff}
+.bar{height:34px;background:var(--line);border-radius:20px;margin:14px 0;overflow:hidden;position:relative;text-align:center;line-height:34px;font-weight:700}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#00e0ff,#7b3cff,#ff3d8b,#ffb300);opacity:.75;transition:width .4s ease}
+.bar span{position:relative}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;border:1px solid var(--line)}
+.row .card{border:0;color:#fff;background:#4361ee;padding:12px}
+.row .card:nth-child(2){background:#7209b7}
+.row .card:nth-child(3){background:#c9186b}
+.row small{color:rgba(255,255,255,.85)}
+.row b{display:block;font-size:1.3rem}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px);border-top:1px solid var(--line);z-index:10}
+button{font:inherit;cursor:pointer}
+nav button{flex:1;border:0;background:none;color:var(--mute);padding:8px 0}
+nav #go{flex:0 0 76px;height:76px;margin-top:-24px;border-radius:50%;background:linear-gradient(135deg,#7b3cff,#ff3d8b);color:#fff;border:6px solid var(--bg);font-weight:800;font-size:1rem}
+nav #go:disabled{filter:grayscale(.65);opacity:.85;cursor:not-allowed}
+nav [data-v]{padding:8px 0;color:var(--c);font-size:.8rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav [data-v] i{display:grid;place-items:center;width:44px;height:34px;border-radius:12px;background:var(--c)}
+nav [data-v] svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-selected="true"]{color:#15803d}
+nav [aria-selected="true"] i{background:#16a34a;box-shadow:0 0 12px #22c55e}
+@media (prefers-color-scheme:dark){nav [data-v]{color:#fff}nav [aria-selected="true"]{color:#4ade80}}
+
+.soc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.soc button,.btn{color:#fff;border:0;border-radius:12px;padding:11px 14px;font-weight:600}
+.btn{background:#7209b7;transition:opacity .2s}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-sec{background:var(--line);color:var(--ink)}
+.btn-ok{background:#16a34a}
+.btn-danger{background:#dc2626}
+input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px;color:var(--mute)}
+.field{margin-bottom:10px}
+.task-item{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.task-item:first-of-type{border-top:0;padding-top:0;margin-top:8px}
+.task-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.badge-pill{font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--line);color:var(--ink)}
+.badge-pill.done{background:#dcfce7;color:#15803d}
+.task-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.task-actions input{flex:1;min-width:140px}
+
+.ad-banner{margin-top:14px;min-height:64px;border-radius:14px;border:1px dashed var(--mute);background:var(--card);display:grid;place-items:center;padding:8px;text-align:center;color:var(--mute);font-size:.8rem}
+.lb-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lb-row:last-child{border-bottom:0}
+
+/* Modals & Toast */
+.overlay{position:fixed;inset:0;background:rgba(6,23,21,.82);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;z-index:50}
+.modal{width:100%;max-width:380px;background:var(--card);border-radius:22px;padding:20px;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.modal h2{margin:0 0 6px;font-size:1.35rem}
+.tabs-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.tabs-mini button{border:0;border-radius:10px;padding:9px;font-weight:700;background:var(--line);color:var(--ink)}
+.tabs-mini button.active{background:linear-gradient(120deg,#4361ee,#7209b7);color:#fff}
+.ad-video-box{height:160px;border-radius:14px;background:linear-gradient(135deg,#0f172a,#312e81,#701a75);color:#fff;display:grid;place-items:center;text-align:center;margin:12px 0;padding:12px}
+#msg{position:fixed;left:16px;right:16px;bottom:110px;background:#111827;color:#fff;padding:12px 16px;border-radius:12px;text-align:center;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+
+<main>
+  <header>
+    <button id="bell" aria-label="Notifications">🔔</button>
+    <button id="share" aria-label="Share">🔗</button>
+    <b>AMAN</b>
+    <div id="subhead">Stay safe, stay active · Sign in to sync</div>
+  </header>
+
+  <!-- HOME TAB -->
+  <section id="home">
+    <div class="orb">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-label="AMAN logo">
+        <defs>
+          <linearGradient id="o" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#00e0ff"/>
+            <stop offset=".5" stop-color="#7b3cff"/>
+            <stop offset="1" stop-color="#ff3d8b"/>
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="50" fill="url(#o)"/>
+        <path d="M50 12 81 24v24c0 20-13 34-31 41-18-7-31-21-31-41V24Z" fill="#fff"/>
+        <path d="M50 27 69 70H59L50 48 41 70H31Z" fill="#3a1d8f"/>
+        <path d="M42 58h16v6H42Z" fill="#ffb300"/>
+      </svg>
+    </div>
+
+    <div class="bal">
+      <div>Total AMAN points<b id="n">0</b></div>
+      <div style="text-align:right"><span>+1 / 24h</span><br><span id="t">Ready</span></div>
+    </div>
+
+    <div class="bar"><i id="f"></i><span id="pc">0%</span></div>
+
+    <div class="row">
+      <div class="card"><small>Rank</small><b id="rk">—</b></div>
+      <div class="card"><small>Sessions</small><b id="c">0</b></div>
+      <div class="card"><small>Streak</small><b id="k">0d</b></div>
+    </div>
+
+    <div class="card m">Points have no money value. No token is guaranteed.</div>
+
+    <!-- Banner Ad Slot (Google AdSense Ready) -->
+    <div class="ad-banner" id="banner-ad-slot">
+      <span>Ad Slot · Configure <code>AD_CONFIG</code> in script</span>
+    </div>
+  </section>
+
+  <!-- MISSIONS TAB -->
+  <section id="missions" hidden>
+    <h2>Missions</h2>
+
+    <div class="card">
+      <b>Safety tip</b>
+      <p style="margin:6px 0 0">Never share your OTP or password with anyone.</p>
+    </div>
+
+    <!-- Daily Check-in -->
+    <div class="card">
+      <div class="task-head">
+        <b>Daily Check-in</b>
+        <span class="badge-pill" id="checkin-badge">+1 pt</span>
+      </div>
+      <small id="checkin-status">Claim once every 24 hours.</small>
+      <div style="margin-top:10px">
+        <button class="btn" id="checkin-btn" style="width:100%">Claim Daily Check-in (+1)</button>
+      </div>
+    </div>
+
+    <!-- Rewarded Ad Card -->
+    <div class="card">
+      <div class="task-head">
+        <b>Watch Ad</b>
+        <span class="badge-pill">+1 pt</span>
+      </div>
+      <small>Watch a short 5-second sponsored message to earn a bonus point.</small>
+      <div style="margin-top:10px">
+        <button class="btn" id="watch-ad-btn" style="width:100%;background:linear-gradient(120deg,#4361ee,#7209b7)">Watch Ad (+1 Bonus Point)</button>
+      </div>
+    </div>
+
+    <!-- Verifiable Social Media Tasks -->
+    <div class="card">
+      <b>Social Tasks (Verify to Earn)</b>
+      <div id="social-tasks-list"></div>
+      <small class="m" style="display:block;margin-top:12px">
+        Note: Client-side verification is a demo gate. Real social API verification requires a backend server or OAuth webhook.
+      </small>
+    </div>
+
+    <!-- Additional Community Links -->
+    <div class="card">
+      <b>More Community Channels</b>
+      <div class="soc">
+        <button data-s="telegram" style="background:#0077b6">Telegram</button>
+        <button data-s="facebook" style="background:#1d4ed8">Facebook</button>
+        <button data-s="instagram" style="background:#c2185b;grid-column:span 2">Instagram</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TROPHY TAB -->
+  <section id="trophy" hidden>
+    <h2>Trophy</h2>
+    <div class="card">
+      <b>Streak Badges</b>
+      <div id="badges" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="task-head">
+        <b>Community Leaderboard</b>
+        <button class="btn btn-sec" id="refresh-lb" style="padding:5px 10px;font-size:.78rem">Refresh</button>
+      </div>
+      <div id="leaderboard" style="margin-top:6px"><small class="m">Loading top users...</small></div>
+    </div>
+  </section>
+
+  <!-- PROFILE TAB -->
+  <section id="profile" hidden>
+    <h2>Profile</h2>
+    <div class="card">
+      <small>Signed in as</small>
+      <div style="font-weight:700;font-size:1.05rem;margin-top:2px" id="prof-name">—</div>
+      <small id="prof-email">—</small>
+    </div>
+    <div class="card">
+      <label for="nm">Update display name</label>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <input id="nm" placeholder="Your name">
+        <button class="btn" id="sv">Save</button>
+      </div>
+    </div>
+    <div class="card" style="display:grid;gap:10px">
+      <button class="btn" id="inv">Invite a friend</button>
+      <button class="btn btn-danger" id="logout-btn">Log Out</button>
+    </div>
+  </section>
+</main>
+
+<!-- Bottom Navigation -->
+<nav>
+  <button data-v="home" aria-selected="true" style="--c:#2563eb">
+    <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v11h14V10M10 21v-6h4v6"/></svg></i>Home
+  </button>
+  <button data-v="missions" aria-selected="false" style="--c:#ea580c">
+    <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M12 8a4 4 0 1 0 .01 0M12 12h.01"/></svg></i>Missions
+  </button>
+  <button id="go">Start</button>
+  <button data-v="trophy" aria-selected="false" style="--c:#a16207">
+    <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v5M8 20h8"/></svg></i>Trophy
+  </button>
+  <button data-v="profile" aria-selected="false" style="--c:#c026d3">
+    <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7"/></svg></i>Profile
+  </button>
+</nav>
+
+<!-- Auth Modal (Shown when signed out) -->
+<div class="overlay" id="auth-overlay">
+  <div class="modal">
+    <h2>Welcome to AMAN</h2>
+    <small class="m">Sign in or create an account to save your points & streak.</small>
+    <div class="tabs-mini">
+      <button id="tab-login" class="active" type="button">Sign In</button>
+      <button id="tab-signup" type="button">Create Account</button>
+    </div>
+    <form id="auth-form">
+      <div class="field" id="name-field" hidden>
+        <label for="auth-name">Display Name</label>
+        <input id="auth-name" type="text" placeholder="e.g., Ali Khan">
+      </div>
+      <div class="field">
+        <label for="auth-email">Email</label>
+        <input id="auth-email" type="email" required placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label for="auth-pass">Password</label>
+        <input id="auth-pass" type="password" required minlength="6" placeholder="Min. 6 characters">
+      </div>
+      <button class="btn" id="auth-submit" type="submit" style="width:100%;margin-top:6px">Sign In</button>
+    </form>
+    <small id="auth-err" style="color:#ef4444;display:block;margin-top:10px;min-height:1.1em"></small>
+  </div>
+</div>
+
+<!-- Rewarded Ad Simulation Modal -->
+<div class="overlay" id="ad-overlay" hidden>
+  <div class="modal">
+    <h2>Sponsored Ad</h2>
+    <small class="m">Complete the countdown to claim +1 bonus point.</small>
+    <div class="ad-video-box">
+      <div>
+        <div style="font-size:1.8rem;margin-bottom:6px">📺</div>
+        <b id="ad-countdown-text">Ad playing: 5s left</b>
+        <div style="font-size:.8rem;opacity:.8;margin-top:4px">Simulated Rewarded Video Unit</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-sec" id="ad-cancel-btn" style="flex:1">Close</button>
+      <button class="btn btn-ok" id="ad-claim-btn" style="flex:1" disabled>Wait 5s</button>
+    </div>
+  </div>
+</div>
+
+<div id="msg" role="status" hidden></div>
+
+<script type="module">
+/* ==========================================================
+   CONFIGURATION: Put your links, Ad IDs, and Firebase config
+   ========================================================== */
+const LINKS = {
+  youtube: "",
+  tiktok: "",
+  x: "",
+  telegram: "",
+  facebook: "",
+  instagram: ""
+};
+
+const AD_CONFIG = {
+  publisherId: "",      // e.g. "ca-pub-XXXXXXXXXXXXXXXX"
+  bannerSlotId: "",     // e.g. "1234567890"
+  rewardedUnitId: ""    // e.g. "/1234567/rewarded_unit"
+};
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import {
+  getAuth,
+  signInWithCustomToken,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  onSnapshot,
+  collection,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+// Initialize Firebase using environment config or placeholder
+const firebaseConfig = typeof __firebase_config !== "undefined"
+  ? JSON.parse(__firebase_config)
+  : {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "000000000000",
+      appId: "YOUR_APP_ID"
+    };
+
+const appId = typeof __app_id !== "undefined" ? __app_id : "aman-network";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// Helper to resolve Firestore path under /artifacts/{appId}/public/data/users/{uid}
+const usersCollection = () => collection(db, "artifacts", appId, "public", "data", "users");
+const userDocRef = (uid) => doc(db, "artifacts", appId, "public", "data", "users", uid);
+
+/* ==========================================================
+   STATE & HELPERS
+   ========================================================== */
+const DAY_MS = 864e5;
+const SOCIAL_TASKS = [
+  { id: "youtube", label: "Subscribe on YouTube", color: "#d90429", points: 2, placeholder: "@channel_handle" },
+  { id: "tiktok",  label: "Follow on TikTok",     color: "#00695c", points: 2, placeholder: "@tiktok_handle" },
+  { id: "x",       label: "Follow on X (Twitter)",color: "#222222", points: 2, placeholder: "@x_handle" }
+];
+
+let currentUser = null;
+let unsubscribeUser = null;
+let authMode = "login"; // "login" | "signup"
+let userData = {
+  name: "",
+  email: "",
+  points: 0,
+  sessions: 0,
+  streak: 0,
+  lastSessionAt: 0,
+  completedTasks: {},
+  createdAt: 0
+};
+const openedLinks = new Set();
+
+const $ = (id) => document.getElementById(id);
+
+let toastTimer;
+function msg(text) {
+  $("msg").textContent = text;
+  $("msg").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("msg").hidden = true; }, 3200);
+}
+
+/* ==========================================================
+   AUTH FLOW
+   ========================================================== */
+$("tab-login").onclick = () => {
+  authMode = "login";
+  $("tab-login").classList.add("active");
+  $("tab-signup").classList.remove("active");
+  $("name-field").hidden = true;
+  $("auth-submit").textContent = "Sign In";
+  $("auth-err").textContent = "";
+};
+
+$("tab-signup").onclick = () => {
+  authMode = "signup";
+  $("tab-signup").classList.add("active");
+  $("tab-login").classList.remove("active");
+  $("name-field").hidden = false;
+  $("auth-submit").textContent = "Create Account";
+  $("auth-err").textContent = "";
+};
+
+$("auth-form").onsubmit = async (e) => {
+  e.preventDefault();
+  $("auth-err").textContent = "";
+  const email = $("auth-email").value.trim();
+  const pass = $("auth-pass").value;
+  const name = $("auth-name").value.trim() || email.split("@")[0];
+  $("auth-submit").disabled = true;
+
+  try {
+    if (authMode === "signup") {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, { displayName: name });
+      await setDoc(userDocRef(cred.user.uid), {
+        name,
+        email,
+        points: 0,
+        sessions: 0,
+        streak: 0,
+        lastSessionAt: 0,
+        completedTasks: {},
+        createdAt: Date.now()
+      });
+      msg("Account created! Welcome to AMAN.");
+    } else {
+      await signInWithEmailAndPassword(auth, email, pass);
+      msg("Signed in successfully.");
+    }
+  } catch (err) {
+    $("auth-err").textContent = err.message || "Authentication failed.";
+  } finally {
+    $("auth-submit").disabled = false;
+  }
+};
+
+$("logout-btn").onclick = async () => {
+  try {
+    await signOut(auth);
+    msg("Logged out.");
+  } catch (err) {
+    msg("Failed to log out.");
+  }
+};
+
+onAuthStateChanged(auth, async (user) => {
+  if (unsubscribeUser) {
+    unsubscribeUser();
+    unsubscribeUser = null;
+  }
+
+  currentUser = user;
+  if (!user) {
+    $("auth-overlay").hidden = false;
+    $("subhead").textContent = "Stay safe, stay active · Sign in to sync";
+    return;
+  }
+
+  $("auth-overlay").hidden = true;
+  $("subhead").textContent = "Stay safe, stay active · Synced";
+
+  const ref = userDocRef(user.uid);
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, {
+        name: user.displayName || (user.email ? user.email.split("@")[0] : "AMAN User"),
+        email: user.email || "",
+        points: 0,
+        sessions: 0,
+        streak: 0,
+        lastSessionAt: 0,
+        completedTasks: {},
+        createdAt: Date.now()
+      });
+    }
+  } catch (err) {
+    console.error("Init doc error:", err);
+  }
+
+  // Real-time sync with Firestore
+  unsubscribeUser = onSnapshot(
+    ref,
+    (snap) => {
+      if (snap.exists()) {
+        userData = {
+          name: "",
+          email: user.email || "",
+          points: 0,
+          sessions: 0,
+          streak: 0,
+          lastSessionAt: 0,
+          completedTasks: {},
+          createdAt: 0,
+          ...snap.data()
+        };
+        draw();
+        renderBadges();
+        renderSocialTasks();
+        renderCheckin();
+      }
+    },
+    (err) => {
+      console.error("Snapshot error:", err);
+      msg("Could not sync data from server.");
+    }
+  );
+
+  loadLeaderboard();
+});
+
+/* ==========================================================
+   HOME UI & 24-HOUR SESSION LOGIC
+   ========================================================== */
+function getActiveStreak() {
+  if (!userData.lastSessionAt) return 0;
+  return Date.now() - userData.lastSessionAt < 2 * DAY_MS ? (userData.streak || 0) : 0;
+}
+
+function draw() {
+  const now = Date.now();
+  const last = userData.lastSessionAt || 0;
+  const elapsed = last ? Math.min(now - last, DAY_MS) : 0;
+  const isRunning = last > 0 && elapsed < DAY_MS;
+  const pendingReward = last > 0 && !isRunning ? 1 : 0;
+  const pct = last ? Math.floor((elapsed / DAY_MS) * 100) : 0;
+
+  $("n").textContent = (userData.points || 0) + pendingReward;
+  $("c").textContent = userData.sessions || 0;
+  $("k").textContent = getActiveStreak() + "d";
+  $("f").style.width = pct + "%";
+  $("pc").textContent = pct + "%";
+  $("t").textContent = isRunning ? Math.ceil((DAY_MS - elapsed) / 36e5) + "h left" : "Ready";
+  $("go").disabled = isRunning || !currentUser;
+  $("go").textContent = isRunning ? "On" : "Start";
+
+  $("prof-name").textContent = userData.name || "—";
+  $("prof-email").textContent = userData.email || "—";
+  if (document.activeElement !== $("nm")) {
+    $("nm").value = userData.name || "";
+  }
+}
+
+$("go").onclick = async () => {
+  if (!currentUser) {
+    $("auth-overlay").hidden = false;
+    return;
+  }
+  const now = Date.now();
+  const last = userData.lastSessionAt || 0;
+  if (last && now - last < DAY_MS) return;
+
+  // Award +1 point cleanly when a completed 24h session rolls over
+  const addedPoint = last && now - last >= DAY_MS ? 1 : 0;
+  const nextStreak = last && now - last < 2 * DAY_MS ? (userData.streak || 0) + 1 : 1;
+
+  try {
+    await updateDoc(userDocRef(currentUser.uid), {
+      points: (userData.points || 0) + addedPoint,
+      sessions: (userData.sessions || 0) + 1,
+      streak: nextStreak,
+      lastSessionAt: now
+    });
+    msg(addedPoint ? "24h session complete (+1 pt)! New session started." : "24h session started!");
+    loadLeaderboard();
+  } catch (err) {
+    msg("Error starting session.");
+  }
+};
+
+/* ==========================================================
+   PROFILE UPDATE
+   ========================================================== */
+$("sv").onclick = async () => {
+  if (!currentUser) return;
+  const name = $("nm").value.trim();
+  if (!name) return msg("Enter a valid name.");
+  try {
+    await updateDoc(userDocRef(currentUser.uid), { name });
+    await updateProfile(currentUser, { displayName: name });
+    msg("Display name saved.");
+  } catch (err) {
+    msg("Could not save name.");
+  }
+};
+
+/* ==========================================================
+   DAILY CHECK-IN & 2-STEP SOCIAL TASK VERIFICATION
+   ========================================================== */
+function renderCheckin() {
+  const lastClaim = (userData.completedTasks && userData.completedTasks.daily_checkin) || 0;
+  const remaining = DAY_MS - (Date.now() - lastClaim);
+  const canClaim = !lastClaim || remaining <= 0;
+
+  $("checkin-btn").disabled = !canClaim || !currentUser;
+  if (canClaim) {
+    $("checkin-badge").textContent = "+1 pt";
+    $("checkin-badge").classList.remove("done");
+    $("checkin-status").textContent = "Ready to claim today's check-in bonus.";
+  } else {
+    $("checkin-badge").textContent = "Claimed";
+    $("checkin-badge").classList.add("done");
+    $("checkin-status").textContent = "Next check-in available in " + Math.ceil(remaining / 36e5) + "h.";
+  }
+}
+
+$("checkin-btn").onclick = async () => {
+  if (!currentUser) return;
+  const now = Date.now();
+  const lastClaim = (userData.completedTasks && userData.completedTasks.daily_checkin) || 0;
+  if (lastClaim && now - lastClaim < DAY_MS) return;
+
+  try {
+    await updateDoc(userDocRef(currentUser.uid), {
+      points: (userData.points || 0) + 1,
+      "completedTasks.daily_checkin": now
+    });
+    msg("Daily check-in verified! +1 point added.");
+    loadLeaderboard();
+  } catch (err) {
+    msg("Check-in failed.");
+  }
+};
+
+function renderSocialTasks() {
+  const container = $("social-tasks-list");
+  container.innerHTML = "";
+  const completed = userData.completedTasks || {};
+
+  SOCIAL_TASKS.forEach((task) => {
+    const isDone = Boolean(completed[task.id]);
+    const div = document.createElement("div");
+    div.className = "task-item";
+
+    div.innerHTML = `
+      <div class="task-head">
+        <span><b>${task.label}</b></span>
+        <span class="badge-pill ${isDone ? "done" : ""}">${isDone ? "Verified" : "+" + task.points + " pts"}</span>
+      </div>
+      <div class="task-actions">
+        <button class="btn" type="button" data-open="${task.id}" style="background:${task.color}">1. Open</button>
+        <input type="text" data-handle="${task.id}" placeholder="${task.placeholder}" ${isDone ? "disabled" : ""}>
+        <button class="btn ${isDone ? "btn-ok" : ""}" type="button" data-verify="${task.id}" ${isDone ? "disabled" : ""}>
+          ${isDone ? "Done" : "2. Verify Task"}
+        </button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+
+  container.querySelectorAll("[data-open]").forEach((btn) => {
+    btn.onclick = () => {
+      const id = btn.dataset.open;
+      openedLinks.add(id);
+      const url = LINKS[id];
+      if (url) {
+        window.open(url, "_blank", "noopener");
+      } else {
+        msg("Demo link opened (add real URL in LINKS).");
+      }
+    };
+  });
+
+  container.querySelectorAll("[data-verify]").forEach((btn) => {
+    btn.onclick = async () => {
+      if (!currentUser) return;
+      const id = btn.dataset.verify;
+      const task = SOCIAL_TASKS.find((t) => t.id === id);
+      if (!task) return;
+
+      if (!openedLinks.has(id)) {
+        msg("Step 1: Please open the link first.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+
+      // Simulated brief verification check
+      setTimeout(async () => {
+        try {
+          await updateDoc(userDocRef(currentUser.uid), {
+            points: (userData.points || 0) + task.points,
+            [`completedTasks.${id}`]: Date.now()
+          });
+          msg(`${task.label} verified! +${task.points} points awarded.`);
+          loadLeaderboard();
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = "2. Verify Task";
+          msg("Verification failed to save.");
+        }
+      }, 1500);
+    };
+  });
+}
+
+/* ==========================================================
+   BADGES & LEADERBOARD
+   ========================================================== */
+function renderBadges() {
+  const streak = getActiveStreak();
+  $("badges").innerHTML = [1, 7, 30].map((n) => {
+    const unlocked = streak >= n;
+    return `<p style="margin:6px 0">${unlocked ? "🏆" : "🔒"} ${n}-day streak ${unlocked ? "<small style='color:#16a34a'>(Unlocked)</small>" : ""}</p>`;
+  }).join("");
+}
+
+async function loadLeaderboard() {
+  if (!currentUser) return;
+  try {
+    const snap = await getDocs(usersCollection());
+    const rows = [];
+    snap.forEach((d) => rows.push({ id: d.id, ...d.data() }));
+    rows.sort((a, b) => (b.points || 0) - (a.points || 0));
+
+    const myIndex = rows.findIndex((r) => r.id === currentUser.uid);
+    $("rk").textContent = myIndex >= 0 ? "#" + (myIndex + 1) : "—";
+
+    const top = rows.slice(0, 10);
+    $("leaderboard").innerHTML = top.length
+      ? top.map((u, i) => `
+          <div class="lb-row">
+            <span><b>#${i + 1}</b> ${u.name || "AMAN User"}</span>
+            <b>${u.points || 0} pts</b>
+          </div>
+        `).join("")
+      : "<small class='m'>No users yet.</small>";
+  } catch (err) {
+    console.error("Leaderboard error:", err);
+    $("leaderboard").innerHTML = "<small class='m'>Unable to load leaderboard.</small>";
+  }
+}
+
+$("refresh-lb").onclick = loadLeaderboard;
+
+/* ==========================================================
+   AD NETWORK INTEGRATION (BANNER + SIMULATED REWARDED AD)
+   ========================================================== */
+function initBannerAd() {
+  if (AD_CONFIG.publisherId && AD_CONFIG.bannerSlotId) {
+    const slot = $("banner-ad-slot");
+    slot.innerHTML = `<ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="${AD_CONFIG.publisherId}" data-ad-slot="${AD_CONFIG.bannerSlotId}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+    const s = document.createElement("script");
+    s.async = true;
+    s.crossOrigin = "anonymous";
+    s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${AD_CONFIG.publisherId}`;
+    document.head.appendChild(s);
+  }
+}
+
+let adTimer = null;
+$("watch-ad-btn").onclick = () => {
+  if (!currentUser) {
+    $("auth-overlay").hidden = false;
+    return;
+  }
+  let sec = 5;
+  $("ad-overlay").hidden = false;
+  $("ad-claim-btn").disabled = true;
+  $("ad-claim-btn").textContent = `Wait ${sec}s`;
+  $("ad-countdown-text").textContent = `Ad playing: ${sec}s left`;
+
+  clearInterval(adTimer);
+  adTimer = setInterval(() => {
+    sec--;
+    if (sec <= 0) {
+      clearInterval(adTimer);
+      $("ad-countdown-text").textContent = "Ad complete! Ready to claim.";
+      $("ad-claim-btn").disabled = false;
+      $("ad-claim-btn").textContent = "Claim +1 Point";
+    } else {
+      $("ad-countdown-text").textContent = `Ad playing: ${sec}s left`;
+      $("ad-claim-btn").textContent = `Wait ${sec}s`;
+    }
+  }, 1000);
+};
+
+$("ad-cancel-btn").onclick = () => {
+  clearInterval(adTimer);
+  $("ad-overlay").hidden = true;
+};
+
+$("ad-claim-btn").onclick = async () => {
+  if (!currentUser) return;
+  $("ad-claim-btn").disabled = true;
+  try {
+    await updateDoc(userDocRef(currentUser.uid), {
+      points: (userData.points || 0) + 1
+    });
+    $("ad-overlay").hidden = true;
+    msg("Bonus +1 point credited for watching the ad!");
+    loadLeaderboard();
+  } catch (err) {
+    msg("Failed to credit ad reward.");
+    $("ad-claim-btn").disabled = false;
+  }
+};
+
+/* ==========================================================
+   NAVIGATION, LINKS & SHARE
+   ========================================================== */
+const tabs = document.querySelectorAll("nav [data-v]");
+tabs.forEach((b) => {
+  b.onclick = () => {
+    tabs.forEach((x) => {
+      const on = x === b;
+      x.setAttribute("aria-selected", on);
+      $(x.dataset.v).hidden = !on;
+    });
+    if (b.dataset.v === "trophy") loadLeaderboard();
+  };
+});
+
+document.querySelectorAll("[data-s]").forEach((b) => {
+  b.onclick = () => {
+    const u = LINKS[b.dataset.s];
+    u ? window.open(u, "_blank", "noopener") : msg("Link not added yet");
+  };
+});
+
+function share() {
+  const u = location.href;
+  if (navigator.share) {
+    navigator.share({ title: "AMAN Network", url: u }).catch(() => msg(u));
+  } else {
+    const temp = document.createElement("input");
+    temp.value = u;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand("copy");
+    document.body.removeChild(temp);
+    msg("Link copied");
+  }
+}
+
+$("share").onclick = $("inv").onclick = share;
+$("bell").onclick = () => msg($("go").disabled ? "Session running. " + $("t").textContent : "Your session is ready to start");
+
+initBannerAd();
+renderSocialTasks();
+renderBadges();
+renderCheckin();
+setInterval(() => { draw(); renderCheckin(); }, 10000);
+</script>
+</body>
+</html>
