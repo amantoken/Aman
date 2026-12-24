@@ -66,6 +66,11 @@ label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px;color:var
 
 /* Modals & Toast */
 .overlay{position:fixed;inset:0;background:rgba(6,23,21,.82);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;z-index:50}
+.ad-lock-overlay{position:fixed;inset:0;background:rgba(6,23,21,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;place-items:center;padding:16px;z-index:9999}
+.ad-lock-card{width:100%;max-width:380px;background:var(--card);border-radius:24px;padding:22px;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45);text-align:center}
+.ad-lock-timer{font-size:3rem;font-weight:800;line-height:1.1;margin:14px 0 8px;background:linear-gradient(90deg,#00e0ff,#7b3cff,#ff3d8b);-webkit-background-clip:text;color:transparent}
+.ad-lock-bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0 14px}
+.ad-lock-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#00e0ff,#7b3cff,#ff3d8b,#ffb300);transition:width .25s linear}
 .modal{width:100%;max-width:380px;background:var(--card);border-radius:22px;padding:20px;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .modal h2{margin:0 0 6px;font-size:1.35rem}
 .tabs-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
@@ -106,10 +111,10 @@ label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px;color:var
 
     <div class="bal">
       <div>Total AMAN points<b id="n">0</b></div>
-      <div style="text-align:right"><span>+1 / 24h</span><br><span id="t">Ready</span></div>
+      <div style="text-align:right"><span>+1 / 6h</span><br><span id="t">Ready</span></div>
     </div>
 
-    <div class="bar"><i id="f"></i><span id="pc">0%</span></div>
+    <div class="bar"><i id="f" style="width:100%"></i><span id="pc">100%</span></div>
 
     <div class="row">
       <div class="card"><small>Rank</small><b id="rk">—</b></div>
@@ -117,11 +122,15 @@ label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px;color:var
       <div class="card"><small>Streak</small><b id="k">0d</b></div>
     </div>
 
-    <div class="card m">Points have no money value. No token is guaranteed.</div>
+    <div class="card m" style="font-weight:700;text-align:center">Token price coming soon</div>
 
-    <!-- Banner Ad Slot (Google AdSense Ready) -->
-    <div class="ad-banner" id="banner-ad-slot">
-      <span>Ad Slot · Configure <code>AD_CONFIG</code> in script</span>
+    <!-- Daily Anti-Scam & Fraud Protection Tip Card -->
+    <div class="card" id="safety-tip-card">
+      <div class="task-head">
+        <b>🛡️ Anti-Scam Safety Tip</b>
+        <button class="btn btn-sec" id="next-tip-btn" type="button" style="padding:4px 10px;font-size:.75rem" title="Next tip">↻ Next</button>
+      </div>
+      <p id="safety-tip-text" style="margin:6px 0 0;font-size:.92rem;line-height:1.45;color:var(--ink)"></p>
     </div>
   </section>
 
@@ -149,13 +158,13 @@ label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px;color:var
     <!-- Rewarded Ad Card -->
     <div class="card">
       <div class="task-head">
-        <b>Watch Ad (+1 Bonus Point)</b>
-        <span class="badge-pill" id="ad-badge">+1 pt</span>
+        <b>Watch Ad (+1 Token)</b>
+        <span class="badge-pill" id="ad-badge">+1 Token</span>
       </div>
-      <small id="ad-status">Disable AdBlocker if the ad doesn't open. You must stay on the ad page for at least 30 seconds — returning early will cancel the reward.</small>
+      <small id="ad-status">Disable AdBlocker if the ad doesn't open. You must stay on the ad page for at least 30 seconds — returning early will cancel the reward. Earn +1 Token every time you complete an ad.</small>
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn" id="watch-ad-btn" style="flex:1;min-width:140px;background:linear-gradient(120deg,#4361ee,#7209b7)">Watch Ad</button>
-        <button class="btn btn-ok" id="claim-ad-btn" style="flex:1;min-width:140px" disabled>Claim +1 Point</button>
+        <button class="btn btn-ok" id="claim-ad-btn" style="flex:1;min-width:140px" disabled>Claim +1 Token</button>
       </div>
     </div>
 
@@ -269,6 +278,20 @@ label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px;color:var
   </div>
 </div>
 
+<!-- Full-Screen Blurred Watch Ad 30s Lock Overlay -->
+<div class="ad-lock-overlay" id="ad-lock-overlay" hidden>
+  <div class="ad-lock-card">
+    <div style="font-size:2rem;margin-bottom:4px">⏳</div>
+    <h2 style="margin:0 0 8px;font-size:1.45rem">Stay 30 Seconds</h2>
+    <p style="margin:0 0 6px;font-size:.94rem;color:var(--ink)">Please stay on the ad for 30 seconds to earn <b>+1 Token</b>.</p>
+    <p dir="rtl" style="margin:0 0 8px;font-size:.96rem;color:var(--mute);line-height:1.5">30 سیکنڈ ایڈ پر رکیں، پھر جا کر آپ کو <b>+1 Token</b> ملے گا۔</p>
+    <div class="ad-lock-timer" id="ad-lock-countdown">30s</div>
+    <div class="ad-lock-bar"><i id="ad-lock-progress" style="width:100%"></i></div>
+    <small id="ad-lock-note" style="display:block;color:var(--mute);line-height:1.4">Do not return early or close this page before 30 seconds, otherwise your reward will be cancelled.</small>
+    <button class="btn btn-danger" id="ad-lock-cancel" type="button" style="width:100%;margin-top:14px" hidden>Close &amp; Try Again</button>
+  </div>
+</div>
+
 <div id="msg" role="status" hidden></div>
 
 <script type="module">
@@ -337,6 +360,57 @@ const userDocRef = (uid) => doc(db, "artifacts", appId, "public", "data", "users
    STATE & HELPERS
    ========================================================== */
 const DAY_MS = 864e5;
+const SESSION_MS = 6 * 60 * 60 * 1000; // 6 hours
+const ANTI_SCAM_TIPS = [
+  "Never share your OTP, PIN, or password with anyone — real support staff will never ask.",
+  "Always double-check website URLs for spelling mistakes before signing in.",
+  "If a giveaway asks you to send money or crypto first to 'verify' your wallet, it is a scam.",
+  "Never share your 12- or 24-word recovery seed phrase with any person or website.",
+  "Urgent messages threatening to close your account immediately are classic phishing traps.",
+  "Do not click shortened or suspicious links sent by strangers in DMs or comments.",
+  "Enable two-factor authentication (2FA) on your email and social media accounts.",
+  "Be skeptical of 'guaranteed daily profit' or 'risk-free' investment promises.",
+  "Impersonators often copy official logos and names — always verify official handles.",
+  "Avoid installing random APK files or browser extensions from untrusted sources.",
+  "Scammers create fake urgency to stop you from thinking clearly. Always pause and verify.",
+  "Never grant remote screen-sharing access to someone claiming to be tech support.",
+  "Pump-and-dump groups use hype to trap late buyers — do your own research first.",
+  "Use a unique, strong password for every important account you own.",
+  "Be cautious of unsolicited job offers that require upfront fees or deposits.",
+  "Check sender email addresses carefully, not just the display name.",
+  "Never connect your main wallet to unknown or unverified websites.",
+  "If an offer sounds too good to be true, it almost certainly is.",
+  "Avoid logging into sensitive accounts over unsecured public Wi-Fi without a VPN.",
+  "Do not trust screenshots of earnings or payouts — they are very easy to fake.",
+  "Keep your phone operating system and browser updated to patch security flaws.",
+  "Block and report accounts that DM you promising secret tips or double returns.",
+  "Verify announcements on official channels before taking action on any news.",
+  "Never scan random QR codes sent by strangers promising rewards or refunds.",
+  "Scammers often target emotional triggers like fear, greed, or curiosity.",
+  "Always revoke unused app permissions and wallet approvals regularly."
+];
+let lastTipIndex = -1;
+
+function showRandomTip() {
+  const el = $("safety-tip-text");
+  if (!el) return;
+  let idx;
+  do {
+    idx = Math.floor(Math.random() * ANTI_SCAM_TIPS.length);
+  } while (idx === lastTipIndex && ANTI_SCAM_TIPS.length > 1);
+  lastTipIndex = idx;
+  el.textContent = ANTI_SCAM_TIPS[idx];
+}
+
+function formatCountdown(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${h}h ${pad(m)}m ${pad(s)}s left`;
+}
+
 const SOCIAL_TASKS = [
   { id: "telegram", label: "Telegram",    actionText: "Follow / Subscribe", color: "#0077b6", points: 1 },
   { id: "youtube",  label: "YouTube",     actionText: "Follow / Subscribe", color: "#d90429", points: 1 },
@@ -503,7 +577,7 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 /* ==========================================================
-   HOME UI & 24-HOUR SESSION LOGIC
+   HOME UI & 6-HOUR SESSION LOGIC
    ========================================================== */
 function getActiveStreak() {
   if (!userData.lastSessionAt) return 0;
@@ -513,17 +587,18 @@ function getActiveStreak() {
 function draw() {
   const now = Date.now();
   const last = userData.lastSessionAt || 0;
-  const elapsed = last ? Math.min(now - last, DAY_MS) : 0;
-  const isRunning = last > 0 && elapsed < DAY_MS;
+  const elapsed = last ? Math.min(now - last, SESSION_MS) : 0;
+  const remaining = last ? Math.max(0, SESSION_MS - elapsed) : 0;
+  const isRunning = last > 0 && remaining > 0;
   const pendingReward = last > 0 && !isRunning ? 1 : 0;
-  const pct = last ? Math.floor((elapsed / DAY_MS) * 100) : 0;
+  const remPct = isRunning ? Math.ceil((remaining / SESSION_MS) * 100) : 0;
 
   $("n").textContent = (userData.points || 0) + pendingReward;
   $("c").textContent = userData.sessions || 0;
   $("k").textContent = getActiveStreak() + "d";
-  $("f").style.width = pct + "%";
-  $("pc").textContent = pct + "%";
-  $("t").textContent = isRunning ? Math.ceil((DAY_MS - elapsed) / 36e5) + "h left" : "Ready";
+  $("f").style.width = (isRunning ? remPct : 0) + "%";
+  $("pc").textContent = isRunning ? `${remPct}% · ${formatCountdown(remaining)}` : "0% · Ready";
+  $("t").textContent = isRunning ? formatCountdown(remaining) : "Ready";
   $("go").disabled = isRunning || !currentUser;
   $("go").textContent = isRunning ? "On" : "Start";
 
@@ -541,10 +616,10 @@ $("go").onclick = async () => {
   }
   const now = Date.now();
   const last = userData.lastSessionAt || 0;
-  if (last && now - last < DAY_MS) return;
+  if (last && now - last < SESSION_MS) return;
 
-  // Award +1 point cleanly when a completed 24h session rolls over
-  const addedPoint = last && now - last >= DAY_MS ? 1 : 0;
+  // Award +1 point cleanly when a completed 6h session rolls over
+  const addedPoint = last && now - last >= SESSION_MS ? 1 : 0;
   const nextStreak = last && now - last < 2 * DAY_MS ? (userData.streak || 0) + 1 : 1;
 
   try {
@@ -554,7 +629,8 @@ $("go").onclick = async () => {
       streak: nextStreak,
       lastSessionAt: now
     });
-    msg(addedPoint ? "24h session complete (+1 pt)! New session started." : "24h session started!");
+    showRandomTip();
+    msg(addedPoint ? "6h session complete (+1 pt)! New session started." : "6h session started!");
     loadLeaderboard();
   } catch (err) {
     msg("Error starting session.");
@@ -562,262 +638,87 @@ $("go").onclick = async () => {
 };
 
 /* ==========================================================
-   PROFILE UPDATE
+   AD NETWORK INTEGRATION (30s ADSTERRA SMART LINK)
    ========================================================== */
-$("sv").onclick = async () => {
-  if (!currentUser) return;
-  const name = $("nm").value.trim();
-  if (!name) return msg("Enter a valid name.");
-  try {
-    await updateDoc(userDocRef(currentUser.uid), { name });
-    await updateProfile(currentUser, { displayName: name });
-    msg("Display name saved.");
-  } catch (err) {
-    msg("Could not save name.");
-  }
-};
-
-/* ==========================================================
-   DAILY CHECK-IN & 2-STEP SOCIAL TASK VERIFICATION
-   ========================================================== */
-function renderCheckin() {
-  const lastClaim = (userData.completedTasks && userData.completedTasks.daily_checkin) || 0;
-  const remaining = DAY_MS - (Date.now() - lastClaim);
-  const canClaim = !lastClaim || remaining <= 0;
-
-  $("checkin-btn").disabled = !canClaim || !currentUser;
-  if (canClaim) {
-    $("checkin-badge").textContent = "+1 pt";
-    $("checkin-badge").classList.remove("done");
-    $("checkin-status").textContent = "Ready to claim today's check-in bonus.";
-  } else {
-    $("checkin-badge").textContent = "Claimed";
-    $("checkin-badge").classList.add("done");
-    $("checkin-status").textContent = "Next check-in available in " + Math.ceil(remaining / 36e5) + "h.";
-  }
-}
-
-$("checkin-btn").onclick = async () => {
-  if (!currentUser) return;
-  const now = Date.now();
-  const lastClaim = (userData.completedTasks && userData.completedTasks.daily_checkin) || 0;
-  if (lastClaim && now - lastClaim < DAY_MS) return;
-
-  try {
-    await updateDoc(userDocRef(currentUser.uid), {
-      points: (userData.points || 0) + 1,
-      "completedTasks.daily_checkin": now
-    });
-    msg("Daily check-in verified! +1 point added.");
-    loadLeaderboard();
-  } catch (err) {
-    msg("Check-in failed.");
-  }
-};
-
-function renderSocialTasks() {
-  const container = $("social-tasks-list");
-  container.innerHTML = "";
-  const completed = userData.completedTasks || {};
-
-  SOCIAL_TASKS.forEach((task) => {
-    const isDone = Boolean(completed[task.id]);
-    const st = socialTimers[task.id];
-    const isCounting = Boolean(st && st.startedAt && !st.ready);
-    const isReady = Boolean(st && st.ready);
-    const remSec = isCounting ? Math.max(1, Math.ceil((10000 - (Date.now() - st.startedAt)) / 1000)) : 0;
-
-    const div = document.createElement("div");
-    div.className = "task-item";
-
-    div.innerHTML = `
-      <div class="task-head">
-        <span><b>${task.label}</b></span>
-        <span class="badge-pill ${isDone ? "done" : ""}">${isDone ? "Verified ✓" : "+" + task.points + " pt"}</span>
-      </div>
-      <div class="task-actions">
-        <button class="btn" type="button" data-open="${task.id}" style="flex:1;background:${task.color}" ${isDone ? "disabled" : ""}>
-          ${isDone ? "Completed" : (isCounting ? remSec + "s..." : task.actionText)}
-        </button>
-        <button class="btn ${isDone || isReady ? "btn-ok" : "btn-sec"}" type="button" data-verify="${task.id}" style="flex:1" ${isDone || !isReady ? "disabled" : ""}>
-          ${isDone ? "Verified ✓" : "Verify & Claim (+1 pt)"}
-        </button>
-      </div>
-    `;
-    container.appendChild(div);
-  });
-
-  container.querySelectorAll("[data-open]").forEach((btn) => {
-    btn.onclick = () => {
-      const id = btn.dataset.open;
-      const task = SOCIAL_TASKS.find((t) => t.id === id);
-      if (!task || (userData.completedTasks && userData.completedTasks[id])) return;
-
-      const url = LINKS[id];
-      if (!url) {
-        msg("Link not added yet");
-        return;
-      }
-
-      if (socialTimers[id] && socialTimers[id].intervalId) {
-        clearInterval(socialTimers[id].intervalId);
-      }
-
-      const startedAt = Date.now();
-      socialTimers[id] = { startedAt, ready: false, intervalId: null };
-      window.open(url, "_blank", "noopener");
-
-      socialTimers[id].intervalId = setInterval(() => {
-        const elapsed = Date.now() - socialTimers[id].startedAt;
-        if (elapsed >= 10000) {
-          clearInterval(socialTimers[id].intervalId);
-          socialTimers[id].intervalId = null;
-          socialTimers[id].ready = true;
-          msg(`${task.label} ready! Click Verify & Claim (+1 pt).`);
-        }
-        renderSocialTasks();
-      }, 500);
-
-      renderSocialTasks();
-    };
-  });
-
-  container.querySelectorAll("[data-verify]").forEach((btn) => {
-    btn.onclick = async () => {
-      if (!currentUser) return;
-      const id = btn.dataset.verify;
-      const task = SOCIAL_TASKS.find((t) => t.id === id);
-      if (!task) return;
-      if (!socialTimers[id] || !socialTimers[id].ready) {
-        msg("Stay on the page for 10 seconds before verifying.");
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "Verifying...";
-
-      try {
-        await updateDoc(userDocRef(currentUser.uid), {
-          points: (userData.points || 0) + task.points,
-          [`completedTasks.${id}`]: Date.now()
-        });
-        delete socialTimers[id];
-        msg(`${task.label} verified ✓ +${task.points} AMAN point awarded.`);
-        loadLeaderboard();
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = "Verify & Claim (+1 pt)";
-        msg("Verification failed to save.");
-      }
-    };
-  });
-}
-
-// Cancel early returns for both 10s social tasks and 30s Smart Link ad
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState !== "visible") return;
-  const now = Date.now();
-
-  // Check 10-second social verification timers
-  SOCIAL_TASKS.forEach((task) => {
-    const st = socialTimers[task.id];
-    if (st && st.startedAt && !st.ready) {
-      if (now - st.startedAt < 10000) {
-        if (st.intervalId) clearInterval(st.intervalId);
-        delete socialTimers[task.id];
-        msg(`Returned before 10 seconds! ${task.label} reward cancelled. Please try again.`);
-        renderSocialTasks();
-      } else {
-        if (st.intervalId) clearInterval(st.intervalId);
-        st.intervalId = null;
-        st.ready = true;
-        renderSocialTasks();
-      }
-    }
-  });
-
-  // Check 30-second Adsterra Smart Link timer
-  if (smartAdState.startedAt && !smartAdState.ready) {
-    if (now - smartAdState.startedAt < 30000) {
-      if (smartAdState.intervalId) clearInterval(smartAdState.intervalId);
-      smartAdState = { startedAt: 0, ready: false, intervalId: null };
-      resetSmartAdUI();
-      msg("Returned before 30 seconds! Reward cancelled. Please try again.");
-    } else {
-      if (smartAdState.intervalId) clearInterval(smartAdState.intervalId);
-      smartAdState.intervalId = null;
-      smartAdState.ready = true;
-      $("watch-ad-btn").disabled = true;
-      $("watch-ad-btn").textContent = "Completed";
-      $("claim-ad-btn").disabled = false;
-      $("ad-badge").textContent = "Ready!";
-      $("ad-badge").classList.add("done");
-    }
-  }
-});
-
-/* ==========================================================
-   BADGES & LEADERBOARD
-   ========================================================== */
-function renderBadges() {
-  const streak = getActiveStreak();
-  $("badges").innerHTML = [1, 7, 30].map((n) => {
-    const unlocked = streak >= n;
-    return `<p style="margin:6px 0">${unlocked ? "🏆" : "🔒"} ${n}-day streak ${unlocked ? "<small style='color:#16a34a'>(Unlocked)</small>" : ""}</p>`;
-  }).join("");
-}
-
-async function loadLeaderboard() {
-  if (!currentUser) return;
-  try {
-    const snap = await getDocs(usersCollection());
-    const rows = [];
-    snap.forEach((d) => rows.push({ id: d.id, ...d.data() }));
-    rows.sort((a, b) => (b.points || 0) - (a.points || 0));
-
-    const myIndex = rows.findIndex((r) => r.id === currentUser.uid);
-    $("rk").textContent = myIndex >= 0 ? "#" + (myIndex + 1) : "—";
-
-    const top = rows.slice(0, 10);
-    $("leaderboard").innerHTML = top.length
-      ? top.map((u, i) => `
-          <div class="lb-row">
-            <span><b>#${i + 1}</b> ${u.name || "AMAN User"}</span>
-            <b>${u.points || 0} pts</b>
-          </div>
-        `).join("")
-      : "<small class='m'>No users yet.</small>";
-  } catch (err) {
-    console.error("Leaderboard error:", err);
-    $("leaderboard").innerHTML = "<small class='m'>Unable to load leaderboard.</small>";
-  }
-}
-
-$("refresh-lb").onclick = loadLeaderboard;
-
-/* ==========================================================
-   AD NETWORK INTEGRATION (BANNER + 30s ADSTERRA SMART LINK)
-   ========================================================== */
-function initBannerAd() {
-  if (AD_CONFIG.publisherId && AD_CONFIG.bannerSlotId) {
-    const slot = $("banner-ad-slot");
-    slot.innerHTML = `<ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="${AD_CONFIG.publisherId}" data-ad-slot="${AD_CONFIG.bannerSlotId}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
-    const s = document.createElement("script");
-    s.async = true;
-    s.crossOrigin = "anonymous";
-    s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${AD_CONFIG.publisherId}`;
-    document.head.appendChild(s);
-  }
-}
-
 function resetSmartAdUI() {
+  if (smartAdState.intervalId) {
+    clearInterval(smartAdState.intervalId);
+    smartAdState.intervalId = null;
+  }
+  smartAdState = { startedAt: 0, ready: false, cancelled: false, leftTab: false, intervalId: null };
+  $("ad-lock-overlay").hidden = true;
+  $("ad-lock-cancel").hidden = true;
+  $("ad-lock-countdown").textContent = "30s";
+  $("ad-lock-progress").style.width = "100%";
+  $("ad-lock-note").textContent = "Do not return early or close this page before 30 seconds, otherwise your reward will be cancelled.";
   $("watch-ad-btn").disabled = false;
   $("watch-ad-btn").textContent = "Watch Ad";
   $("claim-ad-btn").disabled = true;
-  $("claim-ad-btn").textContent = "Claim +1 Point";
-  $("ad-badge").textContent = "+1 pt";
+  $("claim-ad-btn").textContent = "Claim +1 Token";
+  $("ad-badge").textContent = "+1 Token";
   $("ad-badge").classList.remove("done");
 }
+
+function cancelSmartAdEarly(reason) {
+  if (!smartAdState.startedAt || smartAdState.ready || smartAdState.cancelled) return;
+  if (smartAdState.intervalId) {
+    clearInterval(smartAdState.intervalId);
+    smartAdState.intervalId = null;
+  }
+  smartAdState.cancelled = true;
+  $("ad-lock-countdown").textContent = "Cancelled";
+  $("ad-lock-progress").style.width = "0%";
+  $("ad-lock-note").textContent = reason || "You returned before 30 seconds! Reward cancelled. Please stay on the ad for the full 30 seconds.";
+  $("ad-lock-cancel").hidden = false;
+  $("watch-ad-btn").disabled = false;
+  $("watch-ad-btn").textContent = "Watch Ad";
+  msg("Returned early! Stay 30s on the ad to earn +1 Token.");
+}
+
+async function finishSmartAdReward() {
+  if (smartAdState.intervalId) {
+    clearInterval(smartAdState.intervalId);
+    smartAdState.intervalId = null;
+  }
+  smartAdState.ready = true;
+  $("ad-lock-countdown").textContent = "0s";
+  $("ad-lock-progress").style.width = "0%";
+  $("ad-lock-overlay").hidden = true;
+
+  if (!currentUser) {
+    resetSmartAdUI();
+    return;
+  }
+  try {
+    await updateDoc(userDocRef(currentUser.uid), {
+      points: (userData.points || 0) + 1
+    });
+    resetSmartAdUI();
+    msg("30 seconds complete! +1 Token added to your balance.");
+    loadLeaderboard();
+  } catch (err) {
+    $("claim-ad-btn").disabled = false;
+    $("ad-badge").textContent = "Ready!";
+    $("ad-badge").classList.add("done");
+    msg("30s complete! Click Claim +1 Token to retry saving.");
+  }
+}
+
+$("ad-lock-cancel").onclick = () => resetSmartAdUI();
+
+document.addEventListener("visibilitychange", () => {
+  if (!smartAdState.startedAt || smartAdState.ready || smartAdState.cancelled) return;
+  if (document.hidden) {
+    smartAdState.leftTab = true;
+  } else if (smartAdState.leftTab) {
+    const elapsed = Date.now() - smartAdState.startedAt;
+    if (elapsed < 30000) {
+      cancelSmartAdEarly("You returned before 30 seconds were completed! Reward cancelled. Please try again.");
+    } else {
+      finishSmartAdReward();
+    }
+  }
+});
 
 $("watch-ad-btn").onclick = () => {
   if (!currentUser) {
@@ -827,8 +728,14 @@ $("watch-ad-btn").onclick = () => {
   if (smartAdState.intervalId) clearInterval(smartAdState.intervalId);
 
   const startedAt = Date.now();
-  smartAdState = { startedAt, ready: false, intervalId: null };
+  smartAdState = { startedAt, ready: false, cancelled: false, leftTab: false, intervalId: null };
   window.open(SMART_LINK, "_blank", "noopener");
+
+  $("ad-lock-overlay").hidden = false;
+  $("ad-lock-cancel").hidden = true;
+  $("ad-lock-countdown").textContent = "30s";
+  $("ad-lock-progress").style.width = "100%";
+  $("ad-lock-note").textContent = "Do not return early or close this page before 30 seconds, otherwise your reward will be cancelled.";
 
   $("watch-ad-btn").disabled = true;
   $("claim-ad-btn").disabled = true;
@@ -836,20 +743,18 @@ $("watch-ad-btn").onclick = () => {
 
   smartAdState.intervalId = setInterval(() => {
     const elapsed = Date.now() - smartAdState.startedAt;
-    const rem = Math.max(0, Math.ceil((30000 - elapsed) / 1000));
+    const remMs = Math.max(0, 30000 - elapsed);
+    const remSec = Math.ceil(remMs / 1000);
+    const pct = (remMs / 30000) * 100;
+
+    $("ad-lock-countdown").textContent = remSec + "s";
+    $("ad-lock-progress").style.width = pct + "%";
+    $("watch-ad-btn").textContent = remSec + "s...";
+
     if (elapsed >= 30000) {
-      clearInterval(smartAdState.intervalId);
-      smartAdState.intervalId = null;
-      smartAdState.ready = true;
-      $("watch-ad-btn").textContent = "Completed";
-      $("claim-ad-btn").disabled = false;
-      $("ad-badge").textContent = "Ready!";
-      $("ad-badge").classList.add("done");
-      msg("30 seconds complete! Click Claim +1 Point.");
-    } else {
-      $("watch-ad-btn").textContent = rem + "s...";
+      finishSmartAdReward();
     }
-  }, 500);
+  }, 250);
 };
 
 $("claim-ad-btn").onclick = async () => {
@@ -859,9 +764,8 @@ $("claim-ad-btn").onclick = async () => {
     await updateDoc(userDocRef(currentUser.uid), {
       points: (userData.points || 0) + 1
     });
-    smartAdState = { startedAt: 0, ready: false, intervalId: null };
     resetSmartAdUI();
-    msg("Bonus +1 point credited for watching the ad!");
+    msg("Bonus +1 Token credited for watching the ad!");
     loadLeaderboard();
   } catch (err) {
     msg("Failed to credit ad reward.");
@@ -880,6 +784,7 @@ tabs.forEach((b) => {
       x.setAttribute("aria-selected", on);
       $(x.dataset.v).hidden = !on;
     });
+    if (b.dataset.v === "home") showRandomTip();
     if (b.dataset.v === "trophy") loadLeaderboard();
   };
 });
@@ -908,12 +813,13 @@ function share() {
 
 $("share").onclick = $("inv").onclick = share;
 $("bell").onclick = () => msg($("go").disabled ? "Session running. " + $("t").textContent : "Your session is ready to start");
+$("next-tip-btn").onclick = showRandomTip;
 
-initBannerAd();
+showRandomTip();
 renderSocialTasks();
 renderBadges();
 renderCheckin();
-setInterval(() => { draw(); renderCheckin(); }, 10000);
+setInterval(() => { draw(); renderCheckin(); }, 1000);
 </script>
 </body>
 </html>
