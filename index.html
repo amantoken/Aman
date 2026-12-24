@@ -149,32 +149,21 @@ label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px;color:var
     <!-- Rewarded Ad Card -->
     <div class="card">
       <div class="task-head">
-        <b>Watch Ad</b>
-        <span class="badge-pill">+1 pt</span>
+        <b>Watch Ad (+1 Bonus Point)</b>
+        <span class="badge-pill" id="ad-badge">+1 pt</span>
       </div>
-      <small>Watch a short 5-second sponsored message to earn a bonus point.</small>
-      <div style="margin-top:10px">
-        <button class="btn" id="watch-ad-btn" style="width:100%;background:linear-gradient(120deg,#4361ee,#7209b7)">Watch Ad (+1 Bonus Point)</button>
+      <small id="ad-status">Disable AdBlocker if the ad doesn't open. You must stay on the ad page for at least 30 seconds — returning early will cancel the reward.</small>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="watch-ad-btn" style="flex:1;min-width:140px;background:linear-gradient(120deg,#4361ee,#7209b7)">Watch Ad</button>
+        <button class="btn btn-ok" id="claim-ad-btn" style="flex:1;min-width:140px" disabled>Claim +1 Point</button>
       </div>
     </div>
 
     <!-- Verifiable Social Media Tasks -->
     <div class="card">
       <b>Social Tasks (Verify to Earn)</b>
+      <small class="m" style="display:block;margin-top:4px">Stay on the page for at least 10 seconds before returning to verify.</small>
       <div id="social-tasks-list"></div>
-      <small class="m" style="display:block;margin-top:12px">
-        Note: Client-side verification is a demo gate. Real social API verification requires a backend server or OAuth webhook.
-      </small>
-    </div>
-
-    <!-- Additional Community Links -->
-    <div class="card">
-      <b>More Community Channels</b>
-      <div class="soc">
-        <button data-s="telegram" style="background:#0077b6">Telegram</button>
-        <button data-s="facebook" style="background:#1d4ed8">Facebook</button>
-        <button data-s="instagram" style="background:#c2185b;grid-column:span 2">Instagram</button>
-      </div>
     </div>
   </section>
 
@@ -284,16 +273,16 @@ label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px;color:var
 
 <script type="module">
 /* ==========================================================
-   CONFIGURATION: Put your links, Ad IDs, and Firebase config
+   CONFIGURATION: Your live links, Smart Link, and Firebase
    ========================================================== */
 const LINKS = {
-  youtube: "",
-  tiktok: "",
-  x: "",
-  telegram: "",
-  facebook: "",
-  instagram: ""
+  telegram: "https://t.me/amantokencore",
+  youtube: "https://www.youtube.com/@amantoken",
+  x: "https://x.com/amantokencore",
+  facebook: "https://www.facebook.com/profile.php?id=61598017710509"
 };
+
+const SMART_LINK = "https://asiafilm.org/4/b60b56548cb325f4c5cc1cba0fa907be";
 
 const AD_CONFIG = {
   publisherId: "",      // e.g. "ca-pub-XXXXXXXXXXXXXXXX"
@@ -349,9 +338,10 @@ const userDocRef = (uid) => doc(db, "artifacts", appId, "public", "data", "users
    ========================================================== */
 const DAY_MS = 864e5;
 const SOCIAL_TASKS = [
-  { id: "youtube", label: "Subscribe on YouTube", color: "#d90429", points: 2, placeholder: "@channel_handle" },
-  { id: "tiktok",  label: "Follow on TikTok",     color: "#00695c", points: 2, placeholder: "@tiktok_handle" },
-  { id: "x",       label: "Follow on X (Twitter)",color: "#222222", points: 2, placeholder: "@x_handle" }
+  { id: "telegram", label: "Telegram",    actionText: "Follow / Subscribe", color: "#0077b6", points: 1 },
+  { id: "youtube",  label: "YouTube",     actionText: "Follow / Subscribe", color: "#d90429", points: 1 },
+  { id: "x",        label: "X / Twitter", actionText: "Follow / Subscribe", color: "#222222", points: 1 },
+  { id: "facebook", label: "Facebook",    actionText: "Follow / Subscribe", color: "#1d4ed8", points: 1 }
 ];
 
 let currentUser = null;
@@ -367,7 +357,10 @@ let userData = {
   completedTasks: {},
   createdAt: 0
 };
-const openedLinks = new Set();
+
+// Timed verification states using Date.now() + visibilitychange
+const socialTimers = {}; // { [id]: { startedAt, ready, intervalId } }
+let smartAdState = { startedAt: 0, ready: false, intervalId: null };
 
 const $ = (id) => document.getElementById(id);
 
@@ -629,19 +622,25 @@ function renderSocialTasks() {
 
   SOCIAL_TASKS.forEach((task) => {
     const isDone = Boolean(completed[task.id]);
+    const st = socialTimers[task.id];
+    const isCounting = Boolean(st && st.startedAt && !st.ready);
+    const isReady = Boolean(st && st.ready);
+    const remSec = isCounting ? Math.max(1, Math.ceil((10000 - (Date.now() - st.startedAt)) / 1000)) : 0;
+
     const div = document.createElement("div");
     div.className = "task-item";
 
     div.innerHTML = `
       <div class="task-head">
         <span><b>${task.label}</b></span>
-        <span class="badge-pill ${isDone ? "done" : ""}">${isDone ? "Verified" : "+" + task.points + " pts"}</span>
+        <span class="badge-pill ${isDone ? "done" : ""}">${isDone ? "Verified ✓" : "+" + task.points + " pt"}</span>
       </div>
       <div class="task-actions">
-        <button class="btn" type="button" data-open="${task.id}" style="background:${task.color}">1. Open</button>
-        <input type="text" data-handle="${task.id}" placeholder="${task.placeholder}" ${isDone ? "disabled" : ""}>
-        <button class="btn ${isDone ? "btn-ok" : ""}" type="button" data-verify="${task.id}" ${isDone ? "disabled" : ""}>
-          ${isDone ? "Done" : "2. Verify Task"}
+        <button class="btn" type="button" data-open="${task.id}" style="flex:1;background:${task.color}" ${isDone ? "disabled" : ""}>
+          ${isDone ? "Completed" : (isCounting ? remSec + "s..." : task.actionText)}
+        </button>
+        <button class="btn ${isDone || isReady ? "btn-ok" : "btn-sec"}" type="button" data-verify="${task.id}" style="flex:1" ${isDone || !isReady ? "disabled" : ""}>
+          ${isDone ? "Verified ✓" : "Verify & Claim (+1 pt)"}
         </button>
       </div>
     `;
@@ -651,13 +650,35 @@ function renderSocialTasks() {
   container.querySelectorAll("[data-open]").forEach((btn) => {
     btn.onclick = () => {
       const id = btn.dataset.open;
-      openedLinks.add(id);
+      const task = SOCIAL_TASKS.find((t) => t.id === id);
+      if (!task || (userData.completedTasks && userData.completedTasks[id])) return;
+
       const url = LINKS[id];
-      if (url) {
-        window.open(url, "_blank", "noopener");
-      } else {
-        msg("Demo link opened (add real URL in LINKS).");
+      if (!url) {
+        msg("Link not added yet");
+        return;
       }
+
+      if (socialTimers[id] && socialTimers[id].intervalId) {
+        clearInterval(socialTimers[id].intervalId);
+      }
+
+      const startedAt = Date.now();
+      socialTimers[id] = { startedAt, ready: false, intervalId: null };
+      window.open(url, "_blank", "noopener");
+
+      socialTimers[id].intervalId = setInterval(() => {
+        const elapsed = Date.now() - socialTimers[id].startedAt;
+        if (elapsed >= 10000) {
+          clearInterval(socialTimers[id].intervalId);
+          socialTimers[id].intervalId = null;
+          socialTimers[id].ready = true;
+          msg(`${task.label} ready! Click Verify & Claim (+1 pt).`);
+        }
+        renderSocialTasks();
+      }, 500);
+
+      renderSocialTasks();
     };
   });
 
@@ -667,33 +688,73 @@ function renderSocialTasks() {
       const id = btn.dataset.verify;
       const task = SOCIAL_TASKS.find((t) => t.id === id);
       if (!task) return;
-
-      if (!openedLinks.has(id)) {
-        msg("Step 1: Please open the link first.");
+      if (!socialTimers[id] || !socialTimers[id].ready) {
+        msg("Stay on the page for 10 seconds before verifying.");
         return;
       }
 
       btn.disabled = true;
       btn.textContent = "Verifying...";
 
-      // Simulated brief verification check
-      setTimeout(async () => {
-        try {
-          await updateDoc(userDocRef(currentUser.uid), {
-            points: (userData.points || 0) + task.points,
-            [`completedTasks.${id}`]: Date.now()
-          });
-          msg(`${task.label} verified! +${task.points} points awarded.`);
-          loadLeaderboard();
-        } catch (err) {
-          btn.disabled = false;
-          btn.textContent = "2. Verify Task";
-          msg("Verification failed to save.");
-        }
-      }, 1500);
+      try {
+        await updateDoc(userDocRef(currentUser.uid), {
+          points: (userData.points || 0) + task.points,
+          [`completedTasks.${id}`]: Date.now()
+        });
+        delete socialTimers[id];
+        msg(`${task.label} verified ✓ +${task.points} AMAN point awarded.`);
+        loadLeaderboard();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "Verify & Claim (+1 pt)";
+        msg("Verification failed to save.");
+      }
     };
   });
 }
+
+// Cancel early returns for both 10s social tasks and 30s Smart Link ad
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  const now = Date.now();
+
+  // Check 10-second social verification timers
+  SOCIAL_TASKS.forEach((task) => {
+    const st = socialTimers[task.id];
+    if (st && st.startedAt && !st.ready) {
+      if (now - st.startedAt < 10000) {
+        if (st.intervalId) clearInterval(st.intervalId);
+        delete socialTimers[task.id];
+        msg(`Returned before 10 seconds! ${task.label} reward cancelled. Please try again.`);
+        renderSocialTasks();
+      } else {
+        if (st.intervalId) clearInterval(st.intervalId);
+        st.intervalId = null;
+        st.ready = true;
+        renderSocialTasks();
+      }
+    }
+  });
+
+  // Check 30-second Adsterra Smart Link timer
+  if (smartAdState.startedAt && !smartAdState.ready) {
+    if (now - smartAdState.startedAt < 30000) {
+      if (smartAdState.intervalId) clearInterval(smartAdState.intervalId);
+      smartAdState = { startedAt: 0, ready: false, intervalId: null };
+      resetSmartAdUI();
+      msg("Returned before 30 seconds! Reward cancelled. Please try again.");
+    } else {
+      if (smartAdState.intervalId) clearInterval(smartAdState.intervalId);
+      smartAdState.intervalId = null;
+      smartAdState.ready = true;
+      $("watch-ad-btn").disabled = true;
+      $("watch-ad-btn").textContent = "Completed";
+      $("claim-ad-btn").disabled = false;
+      $("ad-badge").textContent = "Ready!";
+      $("ad-badge").classList.add("done");
+    }
+  }
+});
 
 /* ==========================================================
    BADGES & LEADERBOARD
@@ -735,7 +796,7 @@ async function loadLeaderboard() {
 $("refresh-lb").onclick = loadLeaderboard;
 
 /* ==========================================================
-   AD NETWORK INTEGRATION (BANNER + SIMULATED REWARDED AD)
+   AD NETWORK INTEGRATION (BANNER + 30s ADSTERRA SMART LINK)
    ========================================================== */
 function initBannerAd() {
   if (AD_CONFIG.publisherId && AD_CONFIG.bannerSlotId) {
@@ -749,51 +810,62 @@ function initBannerAd() {
   }
 }
 
-let adTimer = null;
+function resetSmartAdUI() {
+  $("watch-ad-btn").disabled = false;
+  $("watch-ad-btn").textContent = "Watch Ad";
+  $("claim-ad-btn").disabled = true;
+  $("claim-ad-btn").textContent = "Claim +1 Point";
+  $("ad-badge").textContent = "+1 pt";
+  $("ad-badge").classList.remove("done");
+}
+
 $("watch-ad-btn").onclick = () => {
   if (!currentUser) {
     $("auth-overlay").hidden = false;
     return;
   }
-  let sec = 5;
-  $("ad-overlay").hidden = false;
-  $("ad-claim-btn").disabled = true;
-  $("ad-claim-btn").textContent = `Wait ${sec}s`;
-  $("ad-countdown-text").textContent = `Ad playing: ${sec}s left`;
+  if (smartAdState.intervalId) clearInterval(smartAdState.intervalId);
 
-  clearInterval(adTimer);
-  adTimer = setInterval(() => {
-    sec--;
-    if (sec <= 0) {
-      clearInterval(adTimer);
-      $("ad-countdown-text").textContent = "Ad complete! Ready to claim.";
-      $("ad-claim-btn").disabled = false;
-      $("ad-claim-btn").textContent = "Claim +1 Point";
+  const startedAt = Date.now();
+  smartAdState = { startedAt, ready: false, intervalId: null };
+  window.open(SMART_LINK, "_blank", "noopener");
+
+  $("watch-ad-btn").disabled = true;
+  $("claim-ad-btn").disabled = true;
+  $("watch-ad-btn").textContent = "30s...";
+
+  smartAdState.intervalId = setInterval(() => {
+    const elapsed = Date.now() - smartAdState.startedAt;
+    const rem = Math.max(0, Math.ceil((30000 - elapsed) / 1000));
+    if (elapsed >= 30000) {
+      clearInterval(smartAdState.intervalId);
+      smartAdState.intervalId = null;
+      smartAdState.ready = true;
+      $("watch-ad-btn").textContent = "Completed";
+      $("claim-ad-btn").disabled = false;
+      $("ad-badge").textContent = "Ready!";
+      $("ad-badge").classList.add("done");
+      msg("30 seconds complete! Click Claim +1 Point.");
     } else {
-      $("ad-countdown-text").textContent = `Ad playing: ${sec}s left`;
-      $("ad-claim-btn").textContent = `Wait ${sec}s`;
+      $("watch-ad-btn").textContent = rem + "s...";
     }
-  }, 1000);
+  }, 500);
 };
 
-$("ad-cancel-btn").onclick = () => {
-  clearInterval(adTimer);
-  $("ad-overlay").hidden = true;
-};
-
-$("ad-claim-btn").onclick = async () => {
-  if (!currentUser) return;
-  $("ad-claim-btn").disabled = true;
+$("claim-ad-btn").onclick = async () => {
+  if (!currentUser || !smartAdState.ready) return;
+  $("claim-ad-btn").disabled = true;
   try {
     await updateDoc(userDocRef(currentUser.uid), {
       points: (userData.points || 0) + 1
     });
-    $("ad-overlay").hidden = true;
+    smartAdState = { startedAt: 0, ready: false, intervalId: null };
+    resetSmartAdUI();
     msg("Bonus +1 point credited for watching the ad!");
     loadLeaderboard();
   } catch (err) {
     msg("Failed to credit ad reward.");
-    $("ad-claim-btn").disabled = false;
+    $("claim-ad-btn").disabled = false;
   }
 };
 
