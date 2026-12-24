@@ -302,6 +302,7 @@ const AD_CONFIG = {
 };
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
 import {
   getAuth,
   signInWithCustomToken,
@@ -322,20 +323,20 @@ import {
   getDocs
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-// Initialize Firebase using environment config or placeholder
-const firebaseConfig = typeof __firebase_config !== "undefined"
-  ? JSON.parse(__firebase_config)
-  : {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "000000000000",
-      appId: "YOUR_APP_ID"
-    };
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyCBQdhOaJOI_HSHZpWcKy-dHxZycO7mDJQ",
+  authDomain: "aman-token.firebaseapp.com",
+  projectId: "aman-token",
+  storageBucket: "aman-token.firebasestorage.app",
+  messagingSenderId: "1016188941784",
+  appId: "1:1016188941784:web:57aaa869ac8c176a126ead",
+  measurementId: "G-8189KN2NJ1"
+};
 
 const appId = typeof __app_id !== "undefined" ? __app_id : "aman-network";
 const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
