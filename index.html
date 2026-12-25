@@ -896,67 +896,6 @@
     const LOCAL_PREFIX = "aman_user_v2_";
 
 
-    // Firestore cloud sync helper (keeps local per-UID cache as fallback)
-    let fsMod = null;
-    let dbInst = null;
-    async function initFirestore(appInstance) {
-      try {
-        const mod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-        fsMod = mod;
-        dbInst = mod.getFirestore(appInstance);
-      } catch (e) {
-        console.warn("Firestore fallback to local storage:", e);
-      }
-    }
-
-    async function syncUserCloud(uid, profileData) {
-      if (!fsMod || !dbInst || !uid) return;
-      try {
-        const ref = fsMod.doc(dbInst, "users", uid);
-        await fsMod.setDoc(ref, {
-          ...profileData,
-          uid,
-          updatedAt: Date.now()
-        }, { merge: true });
-      } catch (e) {
-        console.warn("Cloud sync skipped:", e);
-      }
-    }
-
-    async function loadUserCloud(uid) {
-      if (!fsMod || !dbInst || !uid) return null;
-      try {
-        const ref = fsMod.doc(dbInst, "users", uid);
-        const snap = await fsMod.getDoc(ref);
-        return snap.exists() ? snap.data() : null;
-      } catch {
-        return null;
-      }
-    }
-
-    async function creditReferrerByCode(code, referredUid, referredEmail) {
-      if (!fsMod || !dbInst || !code || !referredUid) return;
-      try {
-        const q = fsMod.query(fsMod.collection(dbInst, "users"), fsMod.where("refCode", "==", code));
-        const snaps = await fsMod.getDocs(q);
-        for (const docSnap of snaps.docs) {
-          if (docSnap.id === referredUid) continue;
-          const data = docSnap.data() || {};
-          const nextRefs = Number(data.referrals || 0) + 1;
-          const nextTokens = Number((Number(data.tokens || 0) + 5).toFixed(2));
-          await fsMod.setDoc(docSnap.ref, {
-            referrals: nextRefs,
-            tokens: nextTokens,
-            lastReferralFrom: referredEmail || referredUid,
-            updatedAt: Date.now()
-          }, { merge: true });
-          break;
-        }
-      } catch (e) {
-        console.warn("Referrer credit skipped:", e);
-      }
-    }
-
     const $ = (id) => document.getElementById(id);
     let toastTimer = null;
     function showToast(text) {
@@ -968,8 +907,7 @@
     }
 
     function dayKey(ts = Date.now()) {
-      const d = new Date(ts);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      return String(Math.floor((ts + 5 * 60 * 60 * 1000) / DAY_MS));
     }
 
     function prevDayKey(ts = Date.now()) {
@@ -1021,15 +959,24 @@
       }
     }
 
-    function persistState(patch) {
-      state = { ...state, ...patch };
-      if (currentUid) {
-        try { localStorage.setItem(userStorageKey(currentUid), JSON.stringify(state)); } catch {}
-        if (typeof window.__AMAN_CLOUD_SYNC__ === "function") {
-          window.__AMAN_CLOUD_SYNC__(currentUid, state, "");
-        }
+    let busyAction = false;
+    async function act(type, extra = {}) {
+      if (busyAction || !currentUid || !window.__AMAN_ACT__) return false;
+      busyAction = true;
+      const uid = currentUid;
+      try {
+        const data = await window.__AMAN_ACT__(uid, type, extra);
+        if (!data || uid !== currentUid) return false;
+        state = { ...defaultState(), ...data };
+        renderAll();
+        return true;
+      } catch (e) {
+        console.warn("Action failed:", type, e);
+        showToast("Could not save. Check internet and try again.");
+        return false;
+      } finally {
+        busyAction = false;
       }
-      renderAll();
     }
 
     function formatTokens(val) {
@@ -1203,26 +1150,20 @@
         return;
       }
       $("claim-gift-btn").disabled = true;
-      $("gift-stage").classList.add("gift-open");
-      spawnConfetti();
-      persistState({
-        tokens: Number((state.tokens + 10).toFixed(2)),
-        giftClaimed: true
+      act("gift").then((ok) => {
+        if (!ok) { $("claim-gift-btn").disabled = false; return; }
+        $("gift-stage").classList.add("gift-open");
+        spawnConfetti();
+        showToast("Lucky Gift Box claimed: +10 Tokens!");
+        setTimeout(() => { $("gift-overlay").hidden = true; }, 1350);
       });
-      showToast("Lucky Gift Box claimed: +10 Tokens!");
-      setTimeout(() => { $("gift-overlay").hidden = true; }, 1350);
     });
 
     // Mining
-    function startMining() {
-      const now = Date.now();
-      if (state.lastMineAt && now - state.lastMineAt < MINE_MS) return;
+    async function startMining() {
+      if (state.lastMineAt && Date.now() - state.lastMineAt < MINE_MS) return;
       const isFirstMine = !state.giftClaimed && (state.cycles || 0) === 0;
-      persistState({
-        lastMineAt: now,
-        cycles: (state.cycles || 0) + 1,
-        tokens: Number((state.tokens + 2).toFixed(2))
-      });
+      if (!(await act("mine"))) return;
       showToast("Mining started! +2 Tokens credited.");
       if (isFirstMine) openGiftBoxModal();
     }
@@ -1238,17 +1179,9 @@
     });
 
     // Daily Check-In (+0.5 Token)
-    $("checkin-btn").addEventListener("click", () => {
-      const today = dayKey();
-      if (state.lastCheckinDay === today) return;
-      const yesterday = prevDayKey();
-      const nextStreak = state.lastCheckinDay === yesterday ? ((state.checkinStreak || 0) % 7) + 1 : 1;
-      persistState({
-        lastCheckinDay: today,
-        checkinStreak: nextStreak,
-        tokens: Number((state.tokens + 0.5).toFixed(2))
-      });
-      showToast(`Day ${nextStreak} check-in complete: +0.5 Token!`);
+    $("checkin-btn").addEventListener("click", async () => {
+      if (state.lastCheckinDay === dayKey()) return;
+      if (await act("checkin")) showToast(`Day ${state.checkinStreak} check-in complete: +0.5 Token!`);
     });
 
     // Watch Ad (+1 Token) — 30s countdown + auto-claim at 0s
@@ -1289,8 +1222,7 @@
           claimed = true;
           stopAdTimer();
           $("ad-status-note").textContent = "30 seconds complete! Claiming +1 Token…";
-          persistState({ tokens: Number((state.tokens + 1).toFixed(2)) });
-          showToast("30s complete! +1 Token auto-claimed.");
+          act("ad").then((ok) => { if (ok) showToast("30s complete! +1 Token auto-claimed."); });
           setTimeout(() => { $("ad-blur-overlay").hidden = true; }, 600);
         }
       };
@@ -1340,14 +1272,14 @@
       const name = $("user-input").value.trim();
       if (name.replace("@", "").length < 3) { showToast("Enter your username."); return; }
       if (!askId || (state.socialDone || {})[askId]) return;
-      delete pending[askId];
+      const id = askId;
       $("user-overlay").hidden = true;
-      persistState({
-        socialDone: { ...(state.socialDone || {}), [askId]: true },
-        socialNames: { ...(state.socialNames || {}), [askId]: name },
-        tokens: Number((state.tokens + 1).toFixed(2))
+      act("social", { id, name }).then((ok) => {
+        if (!ok) return;
+        delete pending[id];
+        renderSocial();
+        showToast("Username saved: +1 Token!");
       });
-      showToast("Username saved: +1 Token!");
     });
 
     // Greetings
@@ -1366,8 +1298,7 @@
     $("save-name-btn").addEventListener("click", () => {
       const name = $("display-name-input").value.trim();
       if (!name) return;
-      persistState({ name });
-      showToast("Display name saved.");
+      act("name", { name }).then((ok) => { if (ok) showToast("Display name saved."); });
     });
 
     function copyInviteLink() {
@@ -1389,12 +1320,9 @@
         return;
       }
       if (state.appliedReferral) return;
-      persistState({
-        appliedReferral: code,
-        referrals: (state.referrals || 0) + 1,
-        tokens: Number((state.tokens + 5).toFixed(2))
+      act("applyRef", { code }).then((ok) => {
+        showToast(ok ? "Referral applied! +5 Tokens credited." : "Invalid referral code.");
       });
-      showToast("Referral applied! +5 Tokens credited.");
     });
 
     // Auth UI (Sign In / Sign Up)
@@ -1423,36 +1351,15 @@
       setAuthMode,
       showToast,
       getPendingRefCode: () => pendingRefCode,
-      activateUserSession(user, cloudData = null) {
+      activateUserSession(user, data) {
         currentUid = user.uid;
-        const saved = loadUserState(user.uid);
-        const merged = cloudData ? { ...saved, ...cloudData } : saved;
-        const isFreshRefBonus = Boolean(pendingRefCode && !merged.appliedReferral && pendingRefCode !== (merged.refCode || ""));
-        state = {
-          ...defaultState(),
-          ...merged,
-          name: user.displayName || merged.name || (user.email || "").split("@")[0] || "AMAN Explorer",
-          email: user.email || merged.email || "",
-          refCode: merged.refCode || makeRefCode(user.email || user.uid)
-        };
-        if (isFreshRefBonus) {
-          state.appliedReferral = pendingRefCode;
-          state.referrals = (state.referrals || 0) + 1;
-          state.tokens = Number((state.tokens + 5).toFixed(2));
-        }
-        try { localStorage.setItem(userStorageKey(currentUid), JSON.stringify(state)); } catch {}
+        state = { ...defaultState(), ...data, email: user.email || data.email || "" };
         renderAll();
-        if (typeof window.__AMAN_CLOUD_SYNC__ === "function") {
-          window.__AMAN_CLOUD_SYNC__(currentUid, state, isFreshRefBonus ? pendingRefCode : "");
-        }
       },
       clearUserSession() {
         currentUid = "";
         state = defaultState();
         renderAll();
-      },
-      updateDisplayName(name) {
-        persistState({ name });
       }
     };
   </script>
@@ -1467,6 +1374,10 @@
       onAuthStateChanged,
       updateProfile
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, getDocs, collection, query, where,
+      runTransaction, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseApp = initializeApp({
       apiKey: "AIzaSyCBQdhOaJOI_HSHZpWcKy-dHxZycO7mDJQ",
@@ -1478,13 +1389,125 @@
 
     const $ = (id) => document.getElementById(id);
     const app = window.__AMAN_APP__;
-    initFirestore(firebaseApp);
-    window.__AMAN_CLOUD_SYNC__ = async (uid, profileData, refToCredit = "") => {
-      await syncUserCloud(uid, profileData);
-      if (refToCredit) {
-        await creditReferrerByCode(refToCredit, uid, profileData.email || "");
+    const db = getFirestore(firebaseApp);
+    const userRef = (uid) => doc(db, "users", uid);
+    const codeRef = (code) => doc(db, "refCodes", code);
+    const HOUR = 60 * 60 * 1000;
+    const millis = (t) => (t && t.toMillis ? t.toMillis() : 0);
+    const view = (d) => ({ ...d, lastMineAt: millis(d.mineAt) || d.lastMineAt || 0 });
+    const newCode = (seed) =>
+      (seed.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 5) || "AMAN") +
+      Math.floor(1000 + Math.random() * 9000);
+    const dayNo = () => Math.floor((Date.now() + 5 * HOUR) / (24 * HOUR));
+
+    function changes(type, d, x) {
+      const tokens = Number(d.tokens || 0);
+      const add = (n) => tokens + n;
+      if (type === "mine") {
+        return { tokens: add(2), cycles: (d.cycles || 0) + 1, mineAt: serverTimestamp() };
       }
+      if (type === "gift") return d.giftClaimed ? null : { tokens: add(10), giftClaimed: true };
+      if (type === "checkin") {
+        const today = dayNo();
+        if (d.lastCheckinDay === String(today)) return null;
+        const streak = d.lastCheckinDay === String(today - 1) ? ((d.checkinStreak || 0) % 7) + 1 : 1;
+        return { tokens: add(0.5), checkinStreak: streak, lastCheckinDay: String(today), checkinAt: serverTimestamp() };
+      }
+      if (type === "ad") {
+        const fresh = !d.adStart || Date.now() - millis(d.adStart) >= HOUR;
+        return {
+          tokens: add(1),
+          adStart: fresh ? serverTimestamp() : d.adStart,
+          adCount: fresh ? 1 : (d.adCount || 0) + 1,
+          adAt: serverTimestamp()
+        };
+      }
+      if (type === "social") {
+        if ((d.socialDone || {})[x.id]) return null;
+        return {
+          tokens: add(1),
+          socialDone: { ...(d.socialDone || {}), [x.id]: true },
+          socialNames: { ...(d.socialNames || {}), [x.id]: x.name }
+        };
+      }
+      if (type === "name") return { name: x.name };
+      return null;
+    }
+
+    window.__AMAN_ACT__ = async (uid, type, extra = {}) => {
+      await runTransaction(db, async (tx) => {
+        const d = (await tx.get(userRef(uid))).data();
+        if (!d) throw new Error("no-profile");
+        if (type === "applyRef") {
+          const owner = (await tx.get(codeRef(extra.code))).data();
+          if (!owner || owner.uid === uid || d.appliedReferral) throw new Error("bad-code");
+          tx.set(doc(db, "referrals", uid), { code: extra.code, referrer: owner.uid, claimed: false });
+          tx.update(userRef(uid), {
+            appliedReferral: extra.code,
+            referrals: (d.referrals || 0) + 1,
+            tokens: Number(d.tokens || 0) + 5,
+            updatedAt: serverTimestamp()
+          });
+          return;
+        }
+        const patch = changes(type, d, extra);
+        if (patch) tx.update(userRef(uid), { ...patch, updatedAt: serverTimestamp() });
+      });
+      return view((await getDoc(userRef(uid))).data());
     };
+
+    // Referrer collects +5 for each friend who used their code
+    async function claimReferrals(uid) {
+      const found = await getDocs(query(collection(db, "referrals"), where("referrer", "==", uid), where("claimed", "==", false)));
+      for (const item of found.docs) {
+        await runTransaction(db, async (tx) => {
+          const d = (await tx.get(userRef(uid))).data();
+          const r = (await tx.get(item.ref)).data();
+          if (!r || r.claimed) return;
+          tx.update(item.ref, { claimed: true });
+          tx.update(userRef(uid), {
+            claimRef: item.id,
+            referrals: (d.referrals || 0) + 1,
+            tokens: Number(d.tokens || 0) + 5,
+            updatedAt: serverTimestamp()
+          });
+        });
+      }
+    }
+
+    async function openSession(user) {
+      const seed = user.email || user.uid;
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(userRef(user.uid));
+        let code = snap.exists() ? snap.data().refCode : "";
+        if (!code) {
+          code = newCode(seed);
+          while ((await tx.get(codeRef(code))).exists()) code = newCode(seed);
+        }
+        const owner = await tx.get(codeRef(code));
+        if (!snap.exists()) {
+          tx.set(userRef(user.uid), {
+            uid: user.uid, email: user.email || "",
+            name: user.displayName || seed.split("@")[0],
+            refCode: code, tokens: 0, cycles: 0, referrals: 0, appliedReferral: "",
+            giftClaimed: false, checkinStreak: 0, lastCheckinDay: "",
+            socialDone: {}, socialNames: {}, updatedAt: serverTimestamp()
+          });
+        } else if (!snap.data().refCode) {
+          tx.update(userRef(user.uid), { refCode: code, updatedAt: serverTimestamp() });
+        }
+        if (!owner.exists()) tx.set(codeRef(code), { uid: user.uid });
+      });
+      const invite = app.getPendingRefCode();
+      const data = (await getDoc(userRef(user.uid))).data();
+      if (invite && !data.appliedReferral && invite !== data.refCode) {
+        try { await window.__AMAN_ACT__(user.uid, "applyRef", { code: invite }); }
+        catch (e) { console.warn("Invite code not applied:", e); }
+      }
+      try { await claimReferrals(user.uid); } catch (e) { console.warn("Referral claim skipped:", e); }
+      app.activateUserSession(user, view((await getDoc(userRef(user.uid))).data()));
+    }
+
     const overlay = $("auth-overlay");
     overlay.style.background = "#070913";
     overlay.hidden = false;
@@ -1523,8 +1546,7 @@
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
           await updateProfile(cred.user, { displayName });
           try { localStorage.setItem("aman_has_account", "1"); } catch {}
-          const cloudDoc = await loadUserCloud(cred.user.uid);
-          app.activateUserSession(cred.user, cloudDoc);
+          await openSession(cred.user);
           $("auth-error").textContent = "";
           overlay.hidden = true;
           app.showToast("Account created! Starting from 0 tokens.");
@@ -1533,8 +1555,7 @@
           try { localStorage.removeItem("aman_last"); } catch {}
           const cred = await signInWithEmailAndPassword(auth, email, pass);
           try { localStorage.setItem("aman_has_account", "1"); } catch {}
-          const cloudDoc = await loadUserCloud(cred.user.uid);
-          app.activateUserSession(cred.user, cloudDoc);
+          await openSession(cred.user);
           $("auth-error").textContent = "";
           overlay.hidden = true;
           app.showToast("Signed in.");
@@ -1575,7 +1596,7 @@
     });
     setInterval(check, 60000);
 
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
       if (signingUp) return;
       if (user && expired()) {
         app.setAuthMode("login");
@@ -1584,9 +1605,13 @@
       }
       if (user) {
         seen();
-        const cloudDoc = await loadUserCloud(user.uid);
-        app.activateUserSession(user, cloudDoc);
-        overlay.hidden = true;
+        try {
+          await openSession(user);
+          overlay.hidden = true;
+        } catch (e) {
+          console.warn(e);
+          $("auth-error").textContent = "Could not load account. Check internet and reopen.";
+        }
       } else {
         app.clearUserSession();
         overlay.hidden = false;
