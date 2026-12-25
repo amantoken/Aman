@@ -593,6 +593,16 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
     [hidden] { display: none !important; }
+    .orb-wrap{isolation:isolate}
+    .orb-wrap::before{content:"";position:absolute;inset:-22px;border-radius:50%;z-index:-1;background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);filter:blur(26px);opacity:.7;animation:orbSpin 6s linear infinite,hue 4s linear infinite}
+    .orb-core{overflow:hidden;isolation:isolate}
+    .orb-core::before{content:"";position:absolute;inset:-20%;z-index:-1;background:radial-gradient(circle at 25% 30%,#00e5ffaa,transparent 30%),radial-gradient(circle at 75% 40%,#ff2d95aa,transparent 30%),radial-gradient(circle at 50% 80%,#7cff4daa,transparent 30%);animation:drift 5s ease-in-out infinite alternate,hue 7s linear infinite}
+    .orb-core::after{content:"";position:absolute;inset:12px;border-radius:50%;border:4px dashed #22d3ee;animation:orbSpin 9s linear infinite reverse,hue 3s linear infinite;pointer-events:none}
+    .orb-core>*{position:relative;text-shadow:0 1px 6px #000}
+    @keyframes hue{to{filter:hue-rotate(360deg)}}
+    .orb-wrap::before{animation-name:orbSpin}
+    @keyframes drift{from{transform:translate(-12%,-10%)}to{transform:translate(12%,10%)}}
+    .greet{min-height:44px}
   </style>
 </head>
 <body>
@@ -652,7 +662,7 @@
         <div class="stat-box"><small>Referrals</small><b id="stat-refs">0</b></div>
       </div>
 
-      <div class="price-banner">Token price coming soon</div>
+      <div class="price-banner greet" aria-live="polite"></div>
 
       <div class="card">
         <div class="row-between">
@@ -714,7 +724,7 @@
         </div>
         <button class="btn" id="mine-tab-btn" type="button">Start 6h Mining (+2 Tokens)</button>
       </div>
-      <div class="price-banner">Token price coming soon</div>
+      <div class="price-banner greet" aria-live="polite"></div>
     </section>
 
     <!-- PROFILE TAB -->
@@ -836,10 +846,29 @@
     </div>
   </div>
 
+  <div class="overlay" id="user-overlay" hidden>
+    <div class="modal">
+      <h2 style="margin:0 0 10px;font-size:1.2rem">Enter your username</h2>
+      <label for="user-input">The account you followed us from</label>
+      <input id="user-input" type="text" placeholder="@username" />
+      <button class="btn btn-ok" id="user-ok" type="button" style="margin-top:12px">Verify</button>
+      <button class="btn btn-sec" id="user-cancel" type="button" style="margin-top:8px">Cancel</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="join-overlay" hidden>
+    <div class="modal">
+      <h2 style="margin:0 0 8px;font-size:1.2rem">Before you go</h2>
+      <p>Please join or follow us first, then come back, tap Verify and enter your username to get your point.</p>
+      <button class="btn btn-ok" id="join-ok" type="button">Continue</button>
+      <button class="btn btn-sec" id="join-cancel" type="button" style="margin-top:8px">Cancel</button>
+    </div>
+  </div>
+
   <div id="toast" hidden></div>
 
   <script>
-    const AD_SMART_LINK = "https://example.com/smartlink";
+    const AD_SMART_LINK = "https://uplcm.com/4/12563103";
 
     const SOCIAL_LINKS = {
       telegram: "https://t.me/amantokencore",
@@ -1026,6 +1055,7 @@
       }
     }
 
+    const pending = {};
     function renderSocial() {
       const container = $("social-tasks-container");
       container.innerHTML = "";
@@ -1040,11 +1070,11 @@
             </div>
             <div>
               <div style="font-weight:700;font-size:0.9rem">${item.label}</div>
-              <div style="font-size:0.75rem;color:var(--mute)">${done ? "Completed · +1 Token" : "10s verify · +1 Token"}</div>
+              <div style="font-size:0.75rem;color:var(--mute)">${done ? "Completed · +1 Token" : "Visit, wait 10s, verify · +1 Token"}</div>
             </div>
           </div>
-          <button class="btn btn-sm ${done ? "btn-ok" : ""}" data-social="${item.id}" ${done ? "disabled" : ""} type="button">
-            ${done ? "✓ Done" : "Verify"}
+          <button class="btn btn-sm ${done ? "btn-ok" : ""}" data-social="${item.id}" ${done || pending[item.id] > 0 ? "disabled" : ""} type="button">
+            ${done ? "✓ Done" : pending[item.id] > 0 ? pending[item.id] + "s" : pending[item.id] === 0 ? "Verify" : item.id === "telegram" ? "Join" : item.id === "youtube" ? "Visit" : "Open"}
           </button>
         `;
         container.appendChild(row);
@@ -1219,34 +1249,63 @@
       $("ad-blur-overlay").hidden = true;
     });
 
-    // Social 10s Verification (+1 Token each)
+    // Social: visit -> 10s -> verify -> username
+    let askId = null;
     $("social-tasks-container").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-social]");
       if (!btn || btn.disabled) return;
       const id = btn.dataset.social;
-      const link = SOCIAL_LINKS[id];
-      if (link) {
-        try { window.open(link, "_blank", "noopener,noreferrer"); } catch {}
+      if (pending[id] === 0) {
+        askId = id;
+        $("user-input").value = "";
+        $("user-overlay").hidden = false;
+        return;
       }
-
-      btn.disabled = true;
-      let left = 10;
-      btn.textContent = `${left}s`;
-      const timer = setInterval(() => {
-        left -= 1;
-        if (left > 0) {
-          btn.textContent = `${left}s`;
-          return;
-        }
-        clearInterval(timer);
-        const nextSocial = { ...(state.socialDone || {}), [id]: true };
-        persistState({
-          socialDone: nextSocial,
-          tokens: Number((state.tokens + 1).toFixed(2))
-        });
-        showToast("Social mission verified: +1 Token!");
-      }, 1000);
+      goId = id;
+      $("join-overlay").hidden = false;
     });
+    let goId = null;
+    $("join-cancel").addEventListener("click", () => { $("join-overlay").hidden = true; });
+    $("join-ok").addEventListener("click", () => {
+      const id = goId;
+      $("join-overlay").hidden = true;
+      if (!id || pending[id] !== undefined) return;
+      try { window.open(SOCIAL_LINKS[id], "_blank", "noopener,noreferrer"); } catch {}
+      const end = Date.now() + 10000;
+      pending[id] = 10;
+      renderSocial();
+      const timer = setInterval(() => {
+        pending[id] = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+        renderSocial();
+        if (!pending[id]) clearInterval(timer);
+      }, 500);
+    });
+    $("user-cancel").addEventListener("click", () => { $("user-overlay").hidden = true; });
+    $("user-ok").addEventListener("click", () => {
+      const name = $("user-input").value.trim();
+      if (name.replace("@", "").length < 3) { showToast("Enter your username."); return; }
+      if (!askId || (state.socialDone || {})[askId]) return;
+      delete pending[askId];
+      $("user-overlay").hidden = true;
+      persistState({
+        socialDone: { ...(state.socialDone || {}), [askId]: true },
+        socialNames: { ...(state.socialNames || {}), [askId]: name },
+        tokens: Number((state.tokens + 1).toFixed(2))
+      });
+      showToast("Username saved: +1 Token!");
+    });
+
+    // Greetings
+    let greetStep = 0;
+    function greet() {
+      const hr = new Date().getHours();
+      const time = hr >= 5 && hr < 12 ? "☀️ Good Morning!" : hr >= 12 && hr < 17 ? "🌤️ Good Afternoon!" : hr >= 17 && hr < 21 ? "🌆 Good Evening!" : "🌙 Good Night!";
+      const list = ["👋 Welcome to AMAN Token", time, "🛡️ Stay alert, stay safe"];
+      document.querySelectorAll(".greet").forEach((el) => { el.textContent = list[greetStep % list.length]; });
+      greetStep++;
+    }
+    greet();
+    setInterval(greet, 4000);
 
     // Profile & Referrals
     $("save-name-btn").addEventListener("click", () => {
@@ -1330,5 +1389,89 @@
     setInterval(renderMining, 1000);
     renderAll();
   </script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const auth = getAuth(initializeApp({apiKey:"AIzaSyCBQdhOaJOI_HSHZpWcKy-dHxZycO7mDJQ",authDomain:"aman-token.firebaseapp.com",projectId:"aman-token",appId:"1:1016188941784:web:57aaa869ac8c176a126ead"}));
+const overlay = $("auth-overlay");
+overlay.style.background = "#070913";
+overlay.hidden = false;
+$("auth-close-btn").remove();
+let known = false;
+try { known = !!localStorage.getItem("aman_has_account"); } catch {}
+setAuthMode(known ? "login" : "signup");
+const old = $("auth-form");
+const form = old.cloneNode(true);
+old.replaceWith(form);
+let signingUp = false;
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("auth-email").value.trim();
+  const pass = $("auth-pass").value;
+  $("auth-error").textContent = "Please wait...";
+  try {
+    if (authMode === "signup") {
+      signingUp = true;
+      const c = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(c.user, { displayName: $("auth-name").value.trim() || email.split("@")[0] });
+      await signOut(auth);
+      try { localStorage.setItem("aman_has_account", "1"); } catch {}
+      setAuthMode("login");
+      showToast("Account created. Please sign in.");
+    } else {
+      try { localStorage.removeItem("aman_last"); } catch {}
+      await signInWithEmailAndPassword(auth, email, pass);
+      try { localStorage.setItem("aman_has_account", "1"); } catch {}
+      $("auth-error").textContent = "";
+    }
+  } catch (err) {
+    $("auth-error").textContent = err.code === "auth/email-already-in-use" ? "This email already has an account. Please sign in." : "Failed: " + err.code;
+  }
+  signingUp = false;
+});
+const IDLE = 4 * 60 * 60 * 1000;
+function lastSeen() { try { return Number(localStorage.getItem("aman_last")) || 0; } catch { return 0; } }
+function seen() { try { localStorage.setItem("aman_last", String(Date.now())); } catch {} }
+function expired() { const t = lastSeen(); return t > 0 && Date.now() - t > IDLE; }
+function check() {
+  if (!auth.currentUser || signingUp) return;
+  if (expired()) { setAuthMode("login"); signOut(auth); }
+  else if (!document.hidden) seen();
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (auth.currentUser && !expired()) seen(); } else check(); });
+setInterval(check, 60000);
+onAuthStateChanged(auth, (user) => {
+  if (signingUp) return;
+  if (user && expired()) { setAuthMode("login"); signOut(auth); return; }
+  if (user) seen();
+  overlay.hidden = !!user;
+  if (user) persistState({ name: user.displayName || "AMAN Explorer", email: user.email });
+});
+$("sign-out-btn").addEventListener("click", () => signOut(auth));
+</script>
+<script>
+(function () {
+  const MAX = 10, HOUR = 60 * 60 * 1000, btn = $("watch-ad-btn");
+  function read() {
+    try { const d = JSON.parse(localStorage.getItem("aman_ads_hour")); if (d && Date.now() - d.start < HOUR) return d; } catch {}
+    return { start: Date.now(), n: 0 };
+  }
+  function draw() {
+    const d = read(), full = d.n >= MAX;
+    btn.disabled = full;
+    btn.style.filter = full ? "blur(2px) grayscale(1)" : "none";
+    btn.textContent = full ? "Wait " + Math.ceil((d.start + HOUR - Date.now()) / 60000) + " min" : "Watch Ad (" + d.n + "/10 this hour)";
+  }
+  btn.addEventListener("click", (e) => {
+    const d = read();
+    if (d.n >= MAX) { e.stopImmediatePropagation(); return; }
+    d.n++;
+    try { localStorage.setItem("aman_ads_hour", JSON.stringify(d)); } catch {}
+    setTimeout(draw, 0);
+  }, true);
+  draw();
+  setInterval(draw, 5000);
+})();
+</script>
 </body>
 </html>
