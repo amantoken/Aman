@@ -1,0 +1,13 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Aman Token",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "AMT",
+  "start_url": "/",
+  "theme_color": "#39392b",
+  "id": "com.amantoken",
+  "description": "Aman Token is a decentralized platform dedicated to combating financial fraud and online scams. Our mission is to empower users with secure transaction tools, real-time threat detection, and fraud prevention mechanisms to ensure a safe digital asset experience."
+}
