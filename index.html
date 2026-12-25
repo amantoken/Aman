@@ -610,7 +610,7 @@
     <header>
       <div>
         <div class="brand-title">AMAN</div>
-        <div class="subhead" id="subhead">Network · Local Save</div>
+        <div class="subhead" id="subhead">Network</div>
       </div>
       <div class="hdr-actions">
         <button class="icon-btn" id="btn-gift" type="button" title="Lucky Gift Box">🎁</button>
@@ -733,7 +733,7 @@
       <div class="card">
         <div style="font-size:0.8rem;color:var(--mute)">Signed in as</div>
         <div style="font-size:1.1rem;font-weight:800;margin-top:2px" id="prof-name">AMAN Explorer</div>
-        <div style="font-size:0.84rem;color:var(--mute)" id="prof-email">local@aman.network</div>
+        <div style="font-size:0.84rem;color:var(--mute)" id="prof-email">-</div>
       </div>
 
       <div class="card">
@@ -747,7 +747,7 @@
       <div class="card">
         <b>Referral Program (+5 Tokens)</b>
         <div style="font-size:0.82rem;color:var(--mute);margin:4px 0 10px">
-          Share your invite link. When a new user joins with your code, you earn +5 Tokens.
+          Share your invite link. Invited friends must create a fresh Gmail account.
         </div>
         <label for="ref-code-input">Your Referral Code</label>
         <input id="ref-code-input" type="text" readonly />
@@ -789,10 +789,10 @@
   </nav>
 
   <!-- Auth Modal -->
-  <div class="overlay" id="auth-overlay" hidden>
+  <div class="overlay" id="auth-overlay">
     <div class="modal">
       <h2 style="margin:0;font-size:1.35rem">AMAN Network</h2>
-      <div style="font-size:0.84rem;color:var(--mute);margin-top:4px">Sign in or create an account</div>
+      <div style="font-size:0.84rem;color:var(--mute);margin-top:4px">Sign in or create a Gmail account</div>
       <div class="tabs-mini">
         <button id="auth-tab-login" class="active" type="button">Sign In</button>
         <button id="auth-tab-signup" type="button">Sign Up</button>
@@ -803,8 +803,8 @@
           <input id="auth-name" type="text" placeholder="Your name" />
         </div>
         <div class="field">
-          <label for="auth-email">Email</label>
-          <input id="auth-email" type="email" required placeholder="you@example.com" />
+          <label for="auth-email">Gmail Address</label>
+          <input id="auth-email" type="email" required placeholder="you@gmail.com" />
         </div>
         <div class="field">
           <label for="auth-pass">Password</label>
@@ -813,7 +813,6 @@
         <button class="btn" id="auth-submit-btn" type="submit">Continue</button>
       </form>
       <div id="auth-error" style="color:#f87171;font-size:0.82rem;margin-top:10px;min-height:1.1em"></div>
-      <button class="btn btn-sec" id="auth-close-btn" type="button" style="margin-top:6px">Close</button>
     </div>
   </div>
 
@@ -878,30 +877,10 @@
     };
 
     const SOCIAL_META = [
-      {
-        id: "telegram",
-        label: "Open Telegram",
-        bg: "#0284c7",
-        svg: '<path d="M21.6 4.6 2.8 11.8c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 11.2-7.1c.5-.3 1-.1.6.2l-9.1 8.2-.3 4.9c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.5c.3-1.2-.5-1.7-1.4-1.2Z"/>'
-      },
-      {
-        id: "youtube",
-        label: "Open YouTube",
-        bg: "#dc2626",
-        svg: '<path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.7 12 4.7 12 4.7s-5.8 0-7.6.5a2.8 2.8 0 0 0-2 2A29.5 29.5 0 0 0 2 12a29.5 29.5 0 0 0 .4 4.8 2.8 29.5 0 0 0 2 2c1.8.5 7.6.5 7.6.5s5.8 0 7.6-.5a2.8 2.8 0 0 0 2-2A29.5 29.5 0 0 0 22 12a29.5 29.5 0 0 0-.4-4.8ZM10 15.2V8.8l5.4 3.2-5.4 3.2Z"/>'
-      },
-      {
-        id: "x",
-        label: "Open X",
-        bg: "#111827",
-        svg: '<path d="M18.2 3h3.1l-6.8 7.8L22.5 21h-6.3l-4.9-6.4L5.7 21H2.6l7.3-8.4L2.2 3h6.4l4.4 5.9L18.2 3Zm-1.1 16.1h1.7L7.7 4.8H5.9l11.2 14.3Z"/>'
-      },
-      {
-        id: "facebook",
-        label: "Open Facebook",
-        bg: "#1d4ed8",
-        svg: '<path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.7v3.2h2.8V21h3Z"/>'
-      }
+      { id: "telegram", label: "Open Telegram", bg: "#0284c7", svg: '<path d="M21.6 4.6 2.8 11.8c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 11.2-7.1c.5-.3 1-.1.6.2l-9.1 8.2-.3 4.9c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.5c.3-1.2-.5-1.7-1.4-1.2Z"/>' },
+      { id: "youtube", label: "Open YouTube", bg: "#dc2626", svg: '<path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.7 12 4.7 12 4.7s-5.8 0-7.6.5a2.8 2.8 0 0 0-2 2A29.5 29.5 0 0 0 2 12a29.5 29.5 0 0 0 .4 4.8 2.8 29.5 0 0 0 2 2c1.8.5 7.6.5 7.6.5s5.8 0 7.6-.5a2.8 29.5 0 0 0 2-2A29.5 29.5 0 0 0 22 12a29.5 29.5 0 0 0-.4-4.8ZM10 15.2V8.8l5.4 3.2-5.4 3.2Z"/>' },
+      { id: "x", label: "Open X", bg: "#111827", svg: '<path d="M18.2 3h3.1l-6.8 7.8L22.5 21h-6.3l-4.9-6.4L5.7 21H2.6l7.3-8.4L2.2 3h6.4l4.4 5.9L18.2 3Zm-1.1 16.1h1.7L7.7 4.8H5.9l11.2 14.3Z"/>' },
+      { id: "facebook", label: "Open Facebook", bg: "#1d4ed8", svg: '<path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.7v3.2h2.8V21h3Z"/>' }
     ];
 
     const ANTI_SCAM_TIPS = [
@@ -914,7 +893,69 @@
 
     const MINE_MS = 6 * 60 * 60 * 1000;
     const DAY_MS = 24 * 60 * 60 * 1000;
-    const LOCAL_KEY = "aman_network_preview_v1";
+    const LOCAL_PREFIX = "aman_user_v2_";
+
+
+    // Firestore cloud sync helper (keeps local per-UID cache as fallback)
+    let fsMod = null;
+    let dbInst = null;
+    async function initFirestore(appInstance) {
+      try {
+        const mod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+        fsMod = mod;
+        dbInst = mod.getFirestore(appInstance);
+      } catch (e) {
+        console.warn("Firestore fallback to local storage:", e);
+      }
+    }
+
+    async function syncUserCloud(uid, profileData) {
+      if (!fsMod || !dbInst || !uid) return;
+      try {
+        const ref = fsMod.doc(dbInst, "users", uid);
+        await fsMod.setDoc(ref, {
+          ...profileData,
+          uid,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {
+        console.warn("Cloud sync skipped:", e);
+      }
+    }
+
+    async function loadUserCloud(uid) {
+      if (!fsMod || !dbInst || !uid) return null;
+      try {
+        const ref = fsMod.doc(dbInst, "users", uid);
+        const snap = await fsMod.getDoc(ref);
+        return snap.exists() ? snap.data() : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function creditReferrerByCode(code, referredUid, referredEmail) {
+      if (!fsMod || !dbInst || !code || !referredUid) return;
+      try {
+        const q = fsMod.query(fsMod.collection(dbInst, "users"), fsMod.where("refCode", "==", code));
+        const snaps = await fsMod.getDocs(q);
+        for (const docSnap of snaps.docs) {
+          if (docSnap.id === referredUid) continue;
+          const data = docSnap.data() || {};
+          const nextRefs = Number(data.referrals || 0) + 1;
+          const nextTokens = Number((Number(data.tokens || 0) + 5).toFixed(2));
+          await fsMod.setDoc(docSnap.ref, {
+            referrals: nextRefs,
+            tokens: nextTokens,
+            lastReferralFrom: referredEmail || referredUid,
+            updatedAt: Date.now()
+          }, { merge: true });
+          break;
+        }
+      } catch (e) {
+        console.warn("Referrer credit skipped:", e);
+      }
+    }
 
     const $ = (id) => document.getElementById(id);
     let toastTimer = null;
@@ -944,7 +985,7 @@
     function defaultState() {
       return {
         name: "AMAN Explorer",
-        email: "local@aman.network",
+        email: "",
         tokens: 0,
         cycles: 0,
         lastMineAt: 0,
@@ -954,13 +995,25 @@
         referrals: 0,
         appliedReferral: "",
         refCode: makeRefCode("AMAN"),
-        socialDone: {}
+        socialDone: {},
+        socialNames: {}
       };
     }
 
-    function loadState() {
+    let currentUid = "";
+    let state = defaultState();
+    let tipIndex = 0;
+    let authMode = "login";
+    let pendingRefCode = "";
+
+    function userStorageKey(uid) {
+      return `${LOCAL_PREFIX}${uid || "guest"}`;
+    }
+
+    function loadUserState(uid) {
+      if (!uid) return defaultState();
       try {
-        const raw = localStorage.getItem(LOCAL_KEY);
+        const raw = localStorage.getItem(userStorageKey(uid));
         if (!raw) return defaultState();
         return { ...defaultState(), ...JSON.parse(raw) };
       } catch {
@@ -968,13 +1021,14 @@
       }
     }
 
-    let state = loadState();
-    let tipIndex = 0;
-    let authMode = "login";
-
     function persistState(patch) {
       state = { ...state, ...patch };
-      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch {}
+      if (currentUid) {
+        try { localStorage.setItem(userStorageKey(currentUid), JSON.stringify(state)); } catch {}
+        if (typeof window.__AMAN_CLOUD_SYNC__ === "function") {
+          window.__AMAN_CLOUD_SYNC__(currentUid, state, "");
+        }
+      }
       renderAll();
     }
 
@@ -1083,7 +1137,7 @@
 
     function renderProfile() {
       $("prof-name").textContent = state.name || "AMAN Explorer";
-      $("prof-email").textContent = state.email || "local@aman.network";
+      $("prof-email").textContent = state.email || "-";
       $("display-name-input").value = state.name || "";
       $("ref-code-input").value = state.refCode || "";
       const url = new URL(location.href);
@@ -1092,6 +1146,7 @@
       $("apply-ref-input").disabled = Boolean(state.appliedReferral);
       $("apply-ref-btn").disabled = Boolean(state.appliedReferral);
       if (state.appliedReferral) $("apply-ref-input").value = state.appliedReferral;
+      else if (pendingRefCode) $("apply-ref-input").value = pendingRefCode;
     }
 
     function renderAll() {
@@ -1251,6 +1306,7 @@
 
     // Social: visit -> 10s -> verify -> username
     let askId = null;
+    let goId = null;
     $("social-tasks-container").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-social]");
       if (!btn || btn.disabled) return;
@@ -1264,7 +1320,6 @@
       goId = id;
       $("join-overlay").hidden = false;
     });
-    let goId = null;
     $("join-cancel").addEventListener("click", () => { $("join-overlay").hidden = true; });
     $("join-ok").addEventListener("click", () => {
       const id = goId;
@@ -1348,130 +1403,226 @@
       $("auth-tab-login").classList.toggle("active", mode === "login");
       $("auth-tab-signup").classList.toggle("active", mode === "signup");
       $("auth-name-wrap").hidden = mode !== "signup";
-      $("auth-submit-btn").textContent = mode === "signup" ? "Create Account" : "Sign In";
+      $("auth-submit-btn").textContent = mode === "signup" ? "Create Gmail Account" : "Sign In";
       $("auth-error").textContent = "";
     }
     $("auth-tab-login").addEventListener("click", () => setAuthMode("login"));
     $("auth-tab-signup").addEventListener("click", () => setAuthMode("signup"));
-    $("auth-close-btn").addEventListener("click", () => { $("auth-overlay").hidden = true; });
-
-    $("auth-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const email = $("auth-email").value.trim();
-      const name = $("auth-name").value.trim() || email.split("@")[0];
-      persistState({
-        name,
-        email,
-        refCode: state.refCode || makeRefCode(name)
-      });
-      $("auth-overlay").hidden = true;
-      showToast(authMode === "signup" ? "Account created (Local Save)." : "Signed in (Local Save).");
-    });
-
-    $("sign-out-btn").addEventListener("click", () => {
-      setAuthMode("login");
-      $("auth-overlay").hidden = false;
-    });
 
     const inviteRefParam = new URLSearchParams(location.search).get("ref");
-    const hasInviteRef = Boolean(inviteRefParam && inviteRefParam.trim());
-    if (hasInviteRef) {
-      const normalizedRef = inviteRefParam.trim().toUpperCase();
-      // Reset stale local state on referral visits so invited users register fresh with Gmail.
-      try { localStorage.removeItem(LOCAL_KEY); } catch {}
-      state = defaultState();
-      renderAll();
-      $("apply-ref-input").value = normalizedRef;
+    if (inviteRefParam && inviteRefParam.trim()) {
+      pendingRefCode = inviteRefParam.trim().toUpperCase();
       setAuthMode("signup");
-      $("auth-overlay").hidden = false;
     }
 
     setInterval(renderMining, 1000);
     renderAll();
+
+    // Expose helpers for Firebase module
+    window.__AMAN_APP__ = {
+      setAuthMode,
+      showToast,
+      getPendingRefCode: () => pendingRefCode,
+      activateUserSession(user, cloudData = null) {
+        currentUid = user.uid;
+        const saved = loadUserState(user.uid);
+        const merged = cloudData ? { ...saved, ...cloudData } : saved;
+        const isFreshRefBonus = Boolean(pendingRefCode && !merged.appliedReferral && pendingRefCode !== (merged.refCode || ""));
+        state = {
+          ...defaultState(),
+          ...merged,
+          name: user.displayName || merged.name || (user.email || "").split("@")[0] || "AMAN Explorer",
+          email: user.email || merged.email || "",
+          refCode: merged.refCode || makeRefCode(user.email || user.uid)
+        };
+        if (isFreshRefBonus) {
+          state.appliedReferral = pendingRefCode;
+          state.referrals = (state.referrals || 0) + 1;
+          state.tokens = Number((state.tokens + 5).toFixed(2));
+        }
+        try { localStorage.setItem(userStorageKey(currentUid), JSON.stringify(state)); } catch {}
+        renderAll();
+        if (typeof window.__AMAN_CLOUD_SYNC__ === "function") {
+          window.__AMAN_CLOUD_SYNC__(currentUid, state, isFreshRefBonus ? pendingRefCode : "");
+        }
+      },
+      clearUserSession() {
+        currentUid = "";
+        state = defaultState();
+        renderAll();
+      },
+      updateDisplayName(name) {
+        persistState({ name });
+      }
+    };
   </script>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const auth = getAuth(initializeApp({apiKey:"AIzaSyCBQdhOaJOI_HSHZpWcKy-dHxZycO7mDJQ",authDomain:"aman-token.firebaseapp.com",projectId:"aman-token",appId:"1:1016188941784:web:57aaa869ac8c176a126ead"}));
-const overlay = $("auth-overlay");
-overlay.style.background = "#070913";
-overlay.hidden = false;
-$("auth-close-btn").remove();
-let known = false;
-try { known = !!localStorage.getItem("aman_has_account"); } catch {}
-setAuthMode(known ? "login" : "signup");
-const old = $("auth-form");
-const form = old.cloneNode(true);
-old.replaceWith(form);
-let signingUp = false;
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const email = $("auth-email").value.trim();
-  const pass = $("auth-pass").value;
-  $("auth-error").textContent = "Please wait...";
-  try {
-    if (authMode === "signup") {
-      signingUp = true;
-      const c = await createUserWithEmailAndPassword(auth, email, pass);
-      await updateProfile(c.user, { displayName: $("auth-name").value.trim() || email.split("@")[0] });
-      await signOut(auth);
-      try { localStorage.setItem("aman_has_account", "1"); } catch {}
-      setAuthMode("login");
-      showToast("Account created. Please sign in.");
-    } else {
-      try { localStorage.removeItem("aman_last"); } catch {}
-      await signInWithEmailAndPassword(auth, email, pass);
-      try { localStorage.setItem("aman_has_account", "1"); } catch {}
-      $("auth-error").textContent = "";
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseApp = initializeApp({
+      apiKey: "AIzaSyCBQdhOaJOI_HSHZpWcKy-dHxZycO7mDJQ",
+      authDomain: "aman-token.firebaseapp.com",
+      projectId: "aman-token",
+      appId: "1:1016188941784:web:57aaa869ac8c176a126ead"
+    });
+    const auth = getAuth(firebaseApp);
+
+    const $ = (id) => document.getElementById(id);
+    const app = window.__AMAN_APP__;
+    initFirestore(firebaseApp);
+    window.__AMAN_CLOUD_SYNC__ = async (uid, profileData, refToCredit = "") => {
+      await syncUserCloud(uid, profileData);
+      if (refToCredit) {
+        await creditReferrerByCode(refToCredit, uid, profileData.email || "");
+      }
+    };
+    const overlay = $("auth-overlay");
+    overlay.style.background = "#070913";
+    overlay.hidden = false;
+
+    let known = false;
+    try { known = !!localStorage.getItem("aman_has_account"); } catch {}
+    if (!app.getPendingRefCode()) {
+      app.setAuthMode(known ? "login" : "signup");
     }
-  } catch (err) {
-    $("auth-error").textContent = err.code === "auth/email-already-in-use" ? "This email already has an account. Please sign in." : "Failed: " + err.code;
-  }
-  signingUp = false;
-});
-const IDLE = 4 * 60 * 60 * 1000;
-function lastSeen() { try { return Number(localStorage.getItem("aman_last")) || 0; } catch { return 0; } }
-function seen() { try { localStorage.setItem("aman_last", String(Date.now())); } catch {} }
-function expired() { const t = lastSeen(); return t > 0 && Date.now() - t > IDLE; }
-function check() {
-  if (!auth.currentUser || signingUp) return;
-  if (expired()) { setAuthMode("login"); signOut(auth); }
-  else if (!document.hidden) seen();
-}
-document.addEventListener("visibilitychange", () => { if (document.hidden) { if (auth.currentUser && !expired()) seen(); } else check(); });
-setInterval(check, 60000);
-onAuthStateChanged(auth, (user) => {
-  if (signingUp) return;
-  if (user && expired()) { setAuthMode("login"); signOut(auth); return; }
-  if (user) seen();
-  overlay.hidden = !!user;
-  if (user) persistState({ name: user.displayName || "AMAN Explorer", email: user.email });
-});
-$("sign-out-btn").addEventListener("click", () => signOut(auth));
-</script>
-<script>
-(function () {
-  const MAX = 10, HOUR = 60 * 60 * 1000, btn = $("watch-ad-btn");
-  function read() {
-    try { const d = JSON.parse(localStorage.getItem("aman_ads_hour")); if (d && Date.now() - d.start < HOUR) return d; } catch {}
-    return { start: Date.now(), n: 0 };
-  }
-  function draw() {
-    const d = read(), full = d.n >= MAX;
-    btn.disabled = full;
-    btn.style.filter = full ? "blur(2px) grayscale(1)" : "none";
-    btn.textContent = full ? "Wait " + Math.ceil((d.start + HOUR - Date.now()) / 60000) + " min" : "Watch Ad (" + d.n + "/10 this hour)";
-  }
-  btn.addEventListener("click", (e) => {
-    const d = read();
-    if (d.n >= MAX) { e.stopImmediatePropagation(); return; }
-    d.n++;
-    try { localStorage.setItem("aman_ads_hour", JSON.stringify(d)); } catch {}
-    setTimeout(draw, 0);
-  }, true);
-  draw();
-  setInterval(draw, 5000);
-})();
-</script>
+
+    const form = $("auth-form");
+    let busy = false;
+    let signingUp = false;
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (busy) return;
+
+      const email = $("auth-email").value.trim().toLowerCase();
+      const pass = $("auth-pass").value;
+      const mode = $("auth-tab-signup").classList.contains("active") ? "signup" : "login";
+
+      if (!email.endsWith("@gmail.com")) {
+        $("auth-error").textContent = "Please use a valid @gmail.com address.";
+        return;
+      }
+
+      busy = true;
+      $("auth-submit-btn").disabled = true;
+      $("auth-error").textContent = "Please wait...";
+
+      try {
+        if (mode === "signup") {
+          signingUp = true;
+          const displayName = $("auth-name").value.trim() || email.split("@")[0];
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await updateProfile(cred.user, { displayName });
+          try { localStorage.setItem("aman_has_account", "1"); } catch {}
+          const cloudDoc = await loadUserCloud(cred.user.uid);
+          app.activateUserSession(cred.user, cloudDoc);
+          $("auth-error").textContent = "";
+          overlay.hidden = true;
+          app.showToast("Account created! Starting from 0 tokens.");
+          signingUp = false;
+        } else {
+          try { localStorage.removeItem("aman_last"); } catch {}
+          const cred = await signInWithEmailAndPassword(auth, email, pass);
+          try { localStorage.setItem("aman_has_account", "1"); } catch {}
+          const cloudDoc = await loadUserCloud(cred.user.uid);
+          app.activateUserSession(cred.user, cloudDoc);
+          $("auth-error").textContent = "";
+          overlay.hidden = true;
+          app.showToast("Signed in.");
+        }
+      } catch (err) {
+        signingUp = false;
+        $("auth-error").textContent =
+          err?.code === "auth/email-already-in-use"
+            ? "This Gmail already has an account. Please sign in."
+            : "Failed: " + (err?.code || err?.message || "auth_error");
+      } finally {
+        busy = false;
+        $("auth-submit-btn").disabled = false;
+      }
+    });
+
+    const IDLE = 4 * 60 * 60 * 1000;
+    function lastSeen() { try { return Number(localStorage.getItem("aman_last")) || 0; } catch { return 0; } }
+    function seen() { try { localStorage.setItem("aman_last", String(Date.now())); } catch {} }
+    function expired() { const t = lastSeen(); return t > 0 && Date.now() - t > IDLE; }
+
+    function check() {
+      if (!auth.currentUser || signingUp) return;
+      if (expired()) {
+        app.setAuthMode("login");
+        signOut(auth);
+      } else if (!document.hidden) {
+        seen();
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (auth.currentUser && !expired()) seen();
+      } else {
+        check();
+      }
+    });
+    setInterval(check, 60000);
+
+    onAuthStateChanged(auth, (user) => {
+      if (signingUp) return;
+      if (user && expired()) {
+        app.setAuthMode("login");
+        signOut(auth);
+        return;
+      }
+      if (user) {
+        seen();
+        const cloudDoc = await loadUserCloud(user.uid);
+        app.activateUserSession(user, cloudDoc);
+        overlay.hidden = true;
+      } else {
+        app.clearUserSession();
+        overlay.hidden = false;
+      }
+    });
+
+    $("sign-out-btn").addEventListener("click", async () => {
+      await signOut(auth);
+      app.setAuthMode("login");
+      overlay.hidden = false;
+    });
+  </script>
+
+  <script>
+    (function () {
+      const MAX = 10, HOUR = 60 * 60 * 1000, btn = document.getElementById("watch-ad-btn");
+      function read() {
+        try { const d = JSON.parse(localStorage.getItem("aman_ads_hour")); if (d && Date.now() - d.start < HOUR) return d; } catch {}
+        return { start: Date.now(), n: 0 };
+      }
+      function draw() {
+        const d = read(), full = d.n >= MAX;
+        btn.disabled = full;
+        btn.style.filter = full ? "blur(2px) grayscale(1)" : "none";
+        btn.textContent = full ? "Wait " + Math.ceil((d.start + HOUR - Date.now()) / 60000) + " min" : "Watch Ad (" + d.n + "/10 this hour)";
+      }
+      btn.addEventListener("click", (e) => {
+        const d = read();
+        if (d.n >= MAX) { e.stopImmediatePropagation(); return; }
+        d.n++;
+        try { localStorage.setItem("aman_ads_hour", JSON.stringify(d)); } catch {}
+        setTimeout(draw, 0);
+      }, true);
+      draw();
+      setInterval(draw, 5000);
+    })();
+  </script>
 </body>
 </html>
