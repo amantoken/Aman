@@ -1,0 +1,1712 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#070913" />
+  <title>AMAN Network</title>
+  <style>
+    :root {
+      --bg: #070913;
+      --bg-2: #0d1226;
+      --card: rgba(18, 24, 48, 0.88);
+      --card-2: rgba(26, 35, 68, 0.9);
+      --ink: #f4f7ff;
+      --mute: #9aa7cc;
+      --line: rgba(139, 161, 255, 0.18);
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --accent-3: #f43f5e;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 50% -10%, rgba(124, 92, 255, 0.34), transparent 50%),
+        radial-gradient(circle at 86% 26%, rgba(244, 63, 94, 0.16), transparent 44%),
+        linear-gradient(180deg, #060812 0%, #0a0f22 55%, #070913 100%);
+      color: var(--ink);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+      position: relative;
+    }
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -18%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    body::before {
+      background:
+        conic-gradient(from 140deg at 50% 35%, rgba(34, 211, 238, 0.09), rgba(124, 92, 255, 0.16), rgba(244, 63, 94, 0.08), rgba(34, 211, 238, 0.09));
+      filter: blur(64px);
+      animation: auroraDrift 22s ease-in-out infinite alternate;
+    }
+    body::after {
+      background:
+        radial-gradient(circle at 24% 78%, rgba(79, 70, 229, 0.18), transparent 38%),
+        radial-gradient(circle at 78% 72%, rgba(14, 165, 233, 0.14), transparent 36%);
+      filter: blur(48px);
+      animation: orbFloat 16s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes auroraDrift {
+      0% { transform: translate3d(-2%, -2%, 0) scale(1); }
+      100% { transform: translate3d(2.5%, 3%, 0) scale(1.08); }
+    }
+    @keyframes orbFloat {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-2%, -3%, 0); }
+    }
+
+    main {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(104px + env(safe-area-inset-bottom, 0px));
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .brand-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      color: transparent;
+      line-height: 1.1;
+    }
+    .subhead {
+      font-size: 0.78rem;
+      color: var(--mute);
+      margin-top: 2px;
+    }
+    .hdr-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 15px;
+      margin-top: 12px;
+      backdrop-filter: blur(12px);
+    }
+
+    /* Circular Mining Orb */
+    .orb-wrap {
+      position: relative;
+      width: 228px;
+      height: 228px;
+      margin: 14px auto 18px;
+      display: grid;
+      place-items: center;
+    }
+    .orb-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #22d3ee, #7c5cff, #f43f5e, #f59e0b, #22d3ee);
+      padding: 10px;
+      box-shadow: 0 0 46px rgba(124, 92, 255, 0.42), inset 0 0 24px rgba(34, 211, 238, 0.2);
+      animation: orbSpin 14s linear infinite;
+    }
+    .orb-ring.mining { animation-duration: 5s; }
+    @keyframes orbSpin { to { transform: rotate(360deg); } }
+
+    .orb-core {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 25%, #1d2552, #0b0f22 72%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transform: none;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+    .orb-core:active:not(:disabled) { transform: scale(0.96); }
+    .orb-core:disabled { cursor: default; }
+    .orb-core svg { width: 58px; height: 58px; }
+    .orb-label {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #fff;
+    }
+    .orb-sub {
+      font-size: 0.74rem;
+      color: #a5f3fc;
+      font-weight: 600;
+    }
+
+    /* Balance Banner */
+    .bal-card {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.92), rgba(124, 58, 237, 0.92), rgba(190, 24, 93, 0.85));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 14px 32px rgba(79, 70, 229, 0.26);
+    }
+    .bal-val {
+      font-size: 2.2rem;
+      font-weight: 900;
+      line-height: 1.05;
+      margin-top: 4px;
+    }
+
+    /* Progress Bar (100% -> 0%) */
+    .bar-wrap {
+      margin: 12px 0;
+      height: 32px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bar-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: linear-gradient(90deg, #22d3ee, #7c5cff, #f43f5e);
+      transition: width 0.35s ease;
+    }
+    .bar-text {
+      position: relative;
+      z-index: 2;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    .stats-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .stat-box small { color: var(--mute); font-size: 0.72rem; display: block; }
+    .stat-box b { font-size: 1.2rem; margin-top: 3px; display: block; }
+
+    .price-banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(124, 92, 255, 0.22);
+      color: #ddd6fe;
+      border: 1px solid rgba(167, 139, 250, 0.35);
+    }
+    .pill.done {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    /* 7-Day Streak Circles */
+    .streak-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin: 12px 0;
+    }
+    .day-circle {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      color: var(--mute);
+    }
+    .day-circle i {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-style: normal;
+      font-weight: 800;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid var(--line);
+      color: var(--mute);
+    }
+    .day-circle.done i {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      border-color: #86efac;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.4);
+    }
+    .day-circle.today i {
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font: inherit;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #6d28d9, #4f46e5);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.2s ease, transform 0.12s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ok { background: linear-gradient(135deg, #15803d, #16a34a); }
+    .btn-sec {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .btn-danger { background: linear-gradient(135deg, #b91c1c, #dc2626); }
+    .btn-sm { width: auto; padding: 7px 12px; font-size: 0.78rem; border-radius: 10px; }
+
+    .social-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+    .social-row:first-of-type { border-top: 0; padding-top: 6px; }
+    .social-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .social-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .social-logo svg { width: 20px; height: 20px; fill: #fff; }
+
+    label { display: block; font-size: 0.82rem; color: var(--mute); margin-bottom: 5px; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(7, 9, 19, 0.8);
+      color: var(--ink);
+      font: inherit;
+    }
+    .field { margin-bottom: 10px; }
+
+    /* 4-Button Bottom Nav */
+    nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(10, 14, 30, 0.94);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    nav button {
+      border: 0;
+      background: none;
+      color: var(--mute);
+      padding: 10px 4px;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    nav button svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    nav button[aria-selected="true"] {
+      color: #38bdf8;
+    }
+
+    /* Overlays & Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 6, 15, 0.84);
+      backdrop-filter: blur(10px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+    .blur-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(5, 8, 20, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: #11172f;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
+    }
+    .tabs-mini {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .tabs-mini button {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px;
+      font: inherit;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--mute);
+      cursor: pointer;
+    }
+    .tabs-mini button.active {
+      background: linear-gradient(135deg, #6d28d9, #2563eb);
+      color: #fff;
+    }
+
+    /* Lucky Gift Box Burst */
+    .gift-stage {
+      position: relative;
+      height: 150px;
+      display: grid;
+      place-items: center;
+      margin: 10px 0 14px;
+    }
+    .gift-box {
+      width: 96px;
+      height: 82px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      position: relative;
+      box-shadow: 0 12px 30px rgba(244, 63, 94, 0.45);
+      transition: transform 0.35s ease;
+    }
+    .gift-box::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 18px;
+      transform: translateX(-50%);
+      background: #fbbf24;
+    }
+    .gift-lid {
+      position: absolute;
+      left: -6px;
+      right: -6px;
+      top: -18px;
+      height: 28px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #fb7185, #f43f5e);
+      border-bottom: 4px solid #fbbf24;
+      transform-origin: left bottom;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+    .gift-open .gift-lid {
+      transform: rotate(-58deg) translate(-16px, -28px);
+      opacity: 0.25;
+    }
+    .gift-open .gift-box {
+      transform: scale(1.06);
+    }
+    .confetti-piece {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: var(--sz, 10px);
+      height: var(--h, 16px);
+      border-radius: var(--rad, 3px);
+      background: var(--col, #fbbf24);
+      transform: translate(-50%, -50%);
+      animation: burstOut 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      pointer-events: none;
+    }
+    @keyframes burstOut {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5) rotate(0deg); }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(var(--rot));
+      }
+    }
+    .reward-pop {
+      position: absolute;
+      top: 4px;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: all 0.5s ease;
+    }
+    .gift-open .reward-pop {
+      opacity: 1;
+      transform: translateY(-22px);
+    }
+
+    .ad-timer {
+      font-size: 2.8rem;
+      font-weight: 900;
+      margin: 12px 0 6px;
+      background: linear-gradient(90deg, #22d3ee, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .ad-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin: 10px 0 12px;
+    }
+    .ad-bar i {
+      display: block;
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22d3ee, #7c5cff, #f43f5e);
+      transition: width 0.25s linear;
+    }
+
+    #toast {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 84px;
+      max-width: 408px;
+      margin: 0 auto;
+      z-index: 1200;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(124, 92, 255, 0.45);
+      border-radius: 14px;
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    [hidden] { display: none !important; }
+    .orb-wrap{isolation:isolate}
+    .orb-wrap::before{content:"";position:absolute;inset:-22px;border-radius:50%;z-index:-1;background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);filter:blur(26px);opacity:.7;animation:orbSpin 6s linear infinite,hue 4s linear infinite}
+    .orb-core{overflow:hidden;isolation:isolate}
+    .orb-core::before{content:"";position:absolute;inset:-20%;z-index:-1;background:radial-gradient(circle at 25% 30%,#00e5ffaa,transparent 30%),radial-gradient(circle at 75% 40%,#ff2d95aa,transparent 30%),radial-gradient(circle at 50% 80%,#7cff4daa,transparent 30%);animation:drift 5s ease-in-out infinite alternate,hue 7s linear infinite}
+    .orb-core::after{content:"";position:absolute;inset:12px;border-radius:50%;border:4px dashed #22d3ee;animation:orbSpin 9s linear infinite reverse,hue 3s linear infinite;pointer-events:none}
+    .orb-core>*{position:relative;text-shadow:0 1px 6px #000}
+    @keyframes hue{to{filter:hue-rotate(360deg)}}
+    .orb-wrap::before{animation-name:orbSpin}
+    @keyframes drift{from{transform:translate(-12%,-10%)}to{transform:translate(12%,10%)}}
+    .greet{min-height:44px}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <div class="brand-title">AMAN</div>
+        <div class="subhead" id="subhead">Network</div>
+      </div>
+      <div class="hdr-actions">
+        <button class="icon-btn" id="btn-gift" type="button" title="Lucky Gift Box">🎁</button>
+        <button class="icon-btn" id="btn-share" type="button" title="Share invite link">🔗</button>
+        <button class="icon-btn" id="btn-help" type="button" title="Help" aria-label="Help">❓</button>
+      </div>
+    </header>
+
+    <!-- HOME TAB -->
+    <section id="tab-home">
+      <div class="orb-wrap">
+        <div class="orb-ring" id="orb-ring"></div>
+        <button class="orb-core" id="orb-mine-btn" type="button">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <linearGradient id="amanGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#22d3ee" />
+                <stop offset="0.55" stop-color="#8b5cf6" />
+                <stop offset="1" stop-color="#f43f5e" />
+              </linearGradient>
+            </defs>
+            <path d="M50 10 82 23v24c0 21-14 35-32 43-18-8-32-22-32-43V23Z" fill="url(#amanGrad)" />
+            <path d="M50 26 69 70H59L50 48 41 70H31Z" fill="#fff" />
+            <rect x="42" y="57" width="16" height="6" rx="2" fill="#fbbf24" />
+          </svg>
+          <span class="orb-label" id="orb-label">START MINE</span>
+          <span class="orb-sub" id="orb-sub">+2 Tokens / 6h</span>
+        </button>
+      </div>
+
+      <div class="bal-card">
+        <div>
+          <div style="font-size:0.8rem;opacity:0.9">Total AMAN Balance</div>
+          <div class="bal-val" id="balance-val">0</div>
+        </div>
+        <div style="text-align:right;font-size:0.85rem">
+          <div style="font-weight:800">+2 Tokens / 6h</div>
+          <div id="home-timer-text" style="opacity:0.9;margin-top:4px">Ready</div>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <i class="bar-fill" id="mine-progress-fill" style="width:0%"></i>
+        <span class="bar-text" id="mine-progress-text">0% · Ready to Mine</span>
+      </div>
+
+      <div class="stats-3">
+        <div class="stat-box"><small>Cycles</small><b id="stat-cycles">0</b></div>
+        <div class="stat-box"><small>Check-In Streak</small><b id="stat-streak">0d</b></div>
+        <div class="stat-box"><small>Referrals</small><b id="stat-refs">0</b></div>
+      </div>
+
+      <div class="price-banner greet" aria-live="polite"></div>
+
+      <div class="card">
+        <div class="row-between">
+          <b>Anti-Scam &amp; Fraud Protection</b>
+          <button class="btn btn-sec btn-sm" id="next-tip-btn" type="button">↻ Next</button>
+        </div>
+        <p id="scam-tip-text" style="margin:8px 0 0;font-size:0.88rem;line-height:1.5;color:#dbeafe"></p>
+      </div>
+    </section>
+
+    <!-- MISSIONS TAB -->
+    <section id="tab-missions" hidden>
+      <h2 style="margin:4px 0 8px;font-size:1.3rem">Missions</h2>
+
+      <!-- 1. Daily Check-In (+0.5 Token) -->
+      <div class="card">
+        <div class="row-between">
+          <b>Daily Check-In</b>
+          <span class="pill" id="checkin-pill">+0.5 Token</span>
+        </div>
+        <div style="font-size:0.8rem;color:var(--mute);margin-top:4px">
+          Complete Day 1 to Day 7 in order. Missing a day resets streak back to Day 1.
+        </div>
+        <div class="streak-grid" id="streak-circles"></div>
+        <button class="btn btn-ok" id="checkin-btn" type="button">Claim Daily Check-In (+0.5 Token)</button>
+      </div>
+
+      <!-- 2. Watch Ad (+1 Token) -->
+      <div class="card">
+        <div class="row-between">
+          <b>Watch Ad</b>
+          <span class="pill">+1 Token</span>
+        </div>
+        <div style="font-size:0.8rem;color:var(--mute);margin-top:6px;line-height:1.45">
+          Open the sponsor link and stay on the ad tab for <b>30 seconds</b>. Once 30s completes, <b>+1 Token</b> is claimed automatically.
+        </div>
+        <button class="btn" id="watch-ad-btn" type="button" style="margin-top:12px">Watch Ad (+1 Token)</button>
+      </div>
+
+      <!-- 3. Social Tasks (+1 Token each) -->
+      <div class="card">
+        <div class="row-between" style="margin-bottom:6px">
+          <b>Social Missions</b>
+          <span class="pill">10s Verify · +1 Token</span>
+        </div>
+        <div id="social-tasks-container"></div>
+      </div>
+    </section>
+
+    <!-- MINE TAB -->
+    <section id="tab-mine" hidden>
+      <h2 style="margin:4px 0 8px;font-size:1.3rem">Mining Control</h2>
+      <div class="card" style="text-align:center">
+        <div style="font-size:0.9rem;color:var(--mute)">6-Hour Mining Engine</div>
+        <div style="font-size:2rem;font-weight:900;margin:6px 0" id="mine-tab-countdown">Ready</div>
+        <div class="bar-wrap">
+          <i class="bar-fill" id="mine-tab-fill" style="width:0%"></i>
+          <span class="bar-text" id="mine-tab-pct">0%</span>
+        </div>
+        <button class="btn" id="mine-tab-btn" type="button">Start 6h Mining (+2 Tokens)</button>
+      </div>
+      <div class="price-banner greet" aria-live="polite"></div>
+    </section>
+
+    <!-- PROFILE TAB -->
+    <section id="tab-profile" hidden>
+      <h2 style="margin:4px 0 8px;font-size:1.3rem">Profile &amp; Referrals</h2>
+      <div class="card">
+        <div style="font-size:0.8rem;color:var(--mute)">Signed in as</div>
+        <div style="font-size:1.1rem;font-weight:800;margin-top:2px" id="prof-name">AMAN Explorer</div>
+        <div style="font-size:0.84rem;color:var(--mute)" id="prof-email">-</div>
+      </div>
+
+      <div class="card">
+        <label for="display-name-input">Update Display Name</label>
+        <div style="display:flex;gap:8px">
+          <input id="display-name-input" type="text" placeholder="Enter your name" />
+          <button class="btn btn-sm" id="save-name-btn" type="button">Save</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <b>Referral Program (+5 Tokens)</b>
+        <div style="font-size:0.82rem;color:var(--mute);margin:4px 0 10px">
+          Share your invite link. Invited friends must create a fresh Gmail account.
+        </div>
+        <label for="ref-code-input">Your Referral Code</label>
+        <input id="ref-code-input" type="text" readonly />
+        <label for="ref-link-input" style="margin-top:8px">Invite Link</label>
+        <div style="display:flex;gap:8px">
+          <input id="ref-link-input" type="text" readonly />
+          <button class="btn btn-sec btn-sm" id="copy-ref-btn" type="button">Copy</button>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <input id="apply-ref-input" type="text" placeholder="Enter friend's referral code" />
+          <button class="btn btn-ok btn-sm" id="apply-ref-btn" type="button">Apply</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <button class="btn btn-danger" id="sign-out-btn" type="button">Sign Out</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Exactly 4 Bottom Navigation Buttons -->
+  <nav aria-label="Primary Navigation">
+    <button data-nav="tab-home" aria-selected="true" type="button">
+      <svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v11h14V10M10 21v-6h4v6" /></svg>
+      Home
+    </button>
+    <button data-nav="tab-missions" aria-selected="false" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="3" /></svg>
+      Missions
+    </button>
+    <button data-nav="tab-mine" aria-selected="false" type="button">
+      <svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z" /></svg>
+      Mine
+    </button>
+    <button data-nav="tab-profile" aria-selected="false" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
+      Profile
+    </button>
+  </nav>
+
+  <!-- Auth Modal -->
+  <div class="overlay" id="auth-overlay">
+    <div class="modal">
+      <h2 style="margin:0;font-size:1.35rem">AMAN Network</h2>
+      <div style="font-size:0.84rem;color:var(--mute);margin-top:4px">Sign in or create a Gmail account</div>
+      <div class="tabs-mini">
+        <button id="auth-tab-login" class="active" type="button">Sign In</button>
+        <button id="auth-tab-signup" type="button">Sign Up</button>
+      </div>
+      <form id="auth-form" style="text-align:left">
+        <div class="field" id="auth-name-wrap" hidden>
+          <label for="auth-name">Display Name</label>
+          <input id="auth-name" type="text" placeholder="Your name" />
+        </div>
+        <div class="field">
+          <label for="auth-email">Gmail Address</label>
+          <input id="auth-email" type="email" required placeholder="you@gmail.com" />
+        </div>
+        <div class="field">
+          <label for="auth-pass">Password</label>
+          <input id="auth-pass" type="password" required minlength="6" placeholder="Min. 6 characters" />
+        </div>
+        <button class="btn" id="auth-submit-btn" type="submit">Continue</button>
+        <div style="font-size:0.8rem;margin-top:10px;text-align:center">Need help? <a href="mailto:amannetwork.support@gmail.com" style="color:#38bdf8">amannetwork.support@gmail.com</a></div>
+      </form>
+      <div id="auth-error" style="color:#f87171;font-size:0.82rem;margin-top:10px;min-height:1.1em"></div>
+    </div>
+  </div>
+
+  <!-- Lucky Gift Box Modal (+10 Tokens) -->
+  <div class="overlay" id="gift-overlay" hidden>
+    <div class="modal" id="gift-modal">
+      <div style="font-size:0.78rem;color:#fde68a;font-weight:800;letter-spacing:1px">FIRST MINING BONUS</div>
+      <h2 style="margin:4px 0 0;font-size:1.4rem">Lucky Gift Box</h2>
+      <div class="gift-stage" id="gift-stage">
+        <div class="reward-pop">+10 Tokens!</div>
+        <div class="gift-box">
+          <div class="gift-lid"></div>
+        </div>
+      </div>
+      <button class="btn btn-ok" id="claim-gift-btn" type="button">Open &amp; Claim +10 Tokens</button>
+    </div>
+  </div>
+
+  <!-- 30-Second Blurred Ad Overlay -->
+  <div class="blur-overlay" id="ad-blur-overlay" hidden>
+    <div class="modal">
+      <div style="font-size:1.8rem">⏳</div>
+      <h2 style="margin:6px 0 4px;font-size:1.35rem">Stay 30 Seconds on Ad Tab</h2>
+      <div style="font-size:0.9rem;color:#e2e8f0">Please wait <b>30 seconds</b> on the ad tab. When 30s completes, <b>+1 Token</b> is claimed automatically.</div>
+      <div dir="rtl" style="font-size:0.92rem;color:#93c5fd;margin-top:6px">30 سیکنڈ ایڈ والے ٹیب پر انتظار کریں، 30 سیکنڈ پورے ہوتے ہی <b>+1 Token</b> خود بخود کلیم ہو جائے گا۔</div>
+      <div class="ad-timer" id="ad-timer-val">30s</div>
+      <div class="ad-bar"><i id="ad-bar-fill" style="width:100%"></i></div>
+      <div id="ad-status-note" style="font-size:0.8rem;color:var(--mute)">Live countdown running… Auto-claim at 0s.</div>
+      <button class="btn btn-danger" id="ad-close-btn" type="button" style="margin-top:12px" hidden>Close</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="help-overlay" hidden style="z-index:200">
+    <div class="modal" style="max-height:85vh;overflow-y:auto;text-align:left">
+      <h2 style="margin:0 0 6px;font-size:1.3rem">Help &amp; Support</h2>
+      <details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">I can't sign in</summary><div style="font-size:0.85rem;color:var(--mute);margin-top:4px">Use your Gmail address and the same password you signed up with. Check your internet connection.</div></details><details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">When can I mine again?</summary><div style="font-size:0.85rem;color:var(--mute);margin-top:4px">Mining is available every 6 hours.</div></details><details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">How does the daily check-in work?</summary><div style="font-size:0.85rem;color:var(--mute);margin-top:4px">You can claim it once a day.</div></details><details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">What is the ad limit?</summary><div style="font-size:0.85rem;color:var(--mute);margin-top:4px">10 ads per hour.</div></details><details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">Referral bonus not showing?</summary><div style="font-size:0.85rem;color:var(--mute);margin-top:4px">Your friend must enter your code. Then close and reopen the app to receive your bonus.</div></details><details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">Are AMT points money?</summary><div style="font-size:0.85rem;color:var(--mute);margin-top:4px">No. They are in-app reward points with no guaranteed monetary value.</div></details>
+      <form id="help-form" style="margin-top:14px">
+        <label for="help-msg" style="font-weight:700;font-size:0.9rem">Write your question or idea</label>
+        <textarea id="help-msg" rows="4" maxlength="1500" required placeholder="Type your message here..." style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid #334155;background:#0b1020;color:#fff;font:inherit;resize:vertical"></textarea>
+        <input type="checkbox" id="help-bot" tabindex="-1" autocomplete="off" style="display:none">
+        <button class="btn" id="help-send" type="submit" style="margin-top:8px">Send Message</button>
+        <div id="help-status" role="status" style="font-size:0.85rem;margin-top:8px"></div>
+      </form>
+      <div style="font-size:0.75rem;color:var(--mute);margin-top:6px">We reply to your sign-in email. Or write to <a href="mailto:amannetwork.support@gmail.com" style="color:#38bdf8">amannetwork.support@gmail.com</a></div>
+      <div style="font-size:0.8rem;color:#fde68a;margin-top:10px">⚠️ We will never ask for your password or OTP. Do not write them here.</div>
+      <button class="btn btn-sec" id="help-close" type="button" style="margin-top:10px">Close</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="user-overlay" hidden>
+    <div class="modal">
+      <h2 style="margin:0 0 10px;font-size:1.2rem">Enter your username</h2>
+      <label for="user-input">The account you followed us from</label>
+      <input id="user-input" type="text" placeholder="@username" />
+      <button class="btn btn-ok" id="user-ok" type="button" style="margin-top:12px">Verify</button>
+      <button class="btn btn-sec" id="user-cancel" type="button" style="margin-top:8px">Cancel</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="join-overlay" hidden>
+    <div class="modal">
+      <h2 style="margin:0 0 8px;font-size:1.2rem">Before you go</h2>
+      <p>Please join or follow us first, then come back, tap Verify and enter your username to get your point.</p>
+      <button class="btn btn-ok" id="join-ok" type="button">Continue</button>
+      <button class="btn btn-sec" id="join-cancel" type="button" style="margin-top:8px">Cancel</button>
+    </div>
+  </div>
+
+  <div id="toast" hidden></div>
+
+  <script>
+    const AD_SMART_LINK = "https://uplcm.com/4/12563103";
+
+    const SOCIAL_LINKS = {
+      telegram: "https://t.me/amantokencore",
+      youtube: "https://www.youtube.com/@amantoken",
+      x: "https://x.com/amantokencore",
+      facebook: "https://www.facebook.com/profile.php?id=61598017710509"
+    };
+
+    const SOCIAL_META = [
+      { id: "telegram", label: "Open Telegram", bg: "#0284c7", svg: '<path d="M21.6 4.6 2.8 11.8c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 11.2-7.1c.5-.3 1-.1.6.2l-9.1 8.2-.3 4.9c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.5c.3-1.2-.5-1.7-1.4-1.2Z"/>' },
+      { id: "youtube", label: "Open YouTube", bg: "#dc2626", svg: '<path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.7 12 4.7 12 4.7s-5.8 0-7.6.5a2.8 2.8 0 0 0-2 2A29.5 29.5 0 0 0 2 12a29.5 29.5 0 0 0 .4 4.8 2.8 29.5 0 0 0 2 2c1.8.5 7.6.5 7.6.5s5.8 0 7.6-.5a2.8 29.5 0 0 0 2-2A29.5 29.5 0 0 0 22 12a29.5 29.5 0 0 0-.4-4.8ZM10 15.2V8.8l5.4 3.2-5.4 3.2Z"/>' },
+      { id: "x", label: "Open X", bg: "#111827", svg: '<path d="M18.2 3h3.1l-6.8 7.8L22.5 21h-6.3l-4.9-6.4L5.7 21H2.6l7.3-8.4L2.2 3h6.4l4.4 5.9L18.2 3Zm-1.1 16.1h1.7L7.7 4.8H5.9l11.2 14.3Z"/>' },
+      { id: "facebook", label: "Open Facebook", bg: "#1d4ed8", svg: '<path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.7v3.2h2.8V21h3Z"/>' }
+    ];
+
+    const ANTI_SCAM_TIPS = [
+      "Never share your OTP, PIN, or seed phrase with anyone claiming to be AMAN support.",
+      "Always verify the domain name before signing in or connecting any wallet.",
+      "Fake giveaways asking for upfront fees or deposits are always scams.",
+      "Enable two-factor authentication (2FA) on your email and social accounts.",
+      "Official announcements are published only on verified AMAN channels."
+    ];
+
+    const MINE_MS = 6 * 60 * 60 * 1000;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const LOCAL_PREFIX = "aman_user_v2_";
+
+
+    const $ = (id) => document.getElementById(id);
+    let toastTimer = null;
+    function showToast(text) {
+      const el = $("toast");
+      el.textContent = text;
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+    }
+
+    function dayKey(ts = Date.now()) {
+      return String(Math.floor((ts + 5 * 60 * 60 * 1000) / DAY_MS));
+    }
+
+    function prevDayKey(ts = Date.now()) {
+      return dayKey(ts - DAY_MS);
+    }
+
+    function makeRefCode(seed = "AMAN") {
+      const base = (seed || "AMAN").replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 5) || "AMAN";
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `${base}${rand}`;
+    }
+
+    function defaultState() {
+      return {
+        name: "AMAN Explorer",
+        email: "",
+        tokens: 0,
+        cycles: 0,
+        lastMineAt: 0,
+        giftClaimed: false,
+        checkinStreak: 0,
+        lastCheckinDay: "",
+        referrals: 0,
+        appliedReferral: "",
+        refCode: makeRefCode("AMAN"),
+        socialDone: {},
+        socialNames: {}
+      };
+    }
+
+    let currentUid = "";
+    let state = defaultState();
+    let tipIndex = 0;
+    let authMode = "login";
+    let pendingRefCode = "";
+
+    function userStorageKey(uid) {
+      return `${LOCAL_PREFIX}${uid || "guest"}`;
+    }
+
+    function loadUserState(uid) {
+      if (!uid) return defaultState();
+      try {
+        const raw = localStorage.getItem(userStorageKey(uid));
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let busyAction = false;
+    async function act(type, extra = {}) {
+      if (busyAction || !currentUid || !window.__AMAN_ACT__) return false;
+      busyAction = true;
+      const uid = currentUid;
+      try {
+        const data = await window.__AMAN_ACT__(uid, type, extra);
+        if (!data || uid !== currentUid) return false;
+        state = { ...defaultState(), ...data };
+        renderAll();
+        return true;
+      } catch (e) {
+        console.warn("Action failed:", type, e);
+        showToast("Could not save. Check internet and try again.");
+        return false;
+      } finally {
+        busyAction = false;
+      }
+    }
+
+    function formatTokens(val) {
+      return Number(val || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+
+    function formatHMS(ms) {
+      const total = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function renderMining() {
+      const now = Date.now();
+      const elapsed = state.lastMineAt ? now - state.lastMineAt : MINE_MS;
+      const active = state.lastMineAt > 0 && elapsed < MINE_MS;
+      const remaining = active ? MINE_MS - elapsed : 0;
+      const pct = active ? Math.max(0, Math.min(100, (remaining / MINE_MS) * 100)) : 0;
+
+      $("orb-ring").classList.toggle("mining", active);
+      $("orb-mine-btn").disabled = active;
+      $("orb-label").textContent = active ? formatHMS(remaining) : "START MINE";
+      $("orb-sub").textContent = active ? "Mining Active" : "+2 Tokens / 6h";
+
+      $("balance-val").textContent = formatTokens(state.tokens);
+      $("home-timer-text").textContent = active ? formatHMS(remaining) : "Ready";
+      $("mine-progress-fill").style.width = `${pct}%`;
+      $("mine-progress-text").textContent = active
+        ? `${pct.toFixed(1)}% · ${formatHMS(remaining)} left`
+        : "0% · Ready to Mine";
+
+      $("mine-tab-countdown").textContent = active ? formatHMS(remaining) : "Ready";
+      $("mine-tab-fill").style.width = `${pct}%`;
+      $("mine-tab-pct").textContent = active ? `${pct.toFixed(1)}%` : "0%";
+      $("mine-tab-btn").disabled = active;
+      $("mine-tab-btn").textContent = active ? `Mining (${formatHMS(remaining)})` : "Start 6h Mining (+2 Tokens)";
+
+      $("stat-cycles").textContent = String(state.cycles || 0);
+      $("stat-streak").textContent = `${state.checkinStreak || 0}d`;
+      $("stat-refs").textContent = String(state.referrals || 0);
+    }
+
+    function renderCheckin() {
+      const today = dayKey();
+      const yesterday = prevDayKey();
+      const alreadyToday = state.lastCheckinDay === today;
+      const streak = (state.lastCheckinDay === today || state.lastCheckinDay === yesterday)
+        ? (state.checkinStreak || 0)
+        : 0;
+
+      const grid = $("streak-circles");
+      grid.innerHTML = "";
+      for (let i = 1; i <= 7; i++) {
+        const done = i <= streak;
+        const isToday = !alreadyToday && i === (streak % 7) + 1;
+        const div = document.createElement("div");
+        div.className = `day-circle${done ? " done" : ""}${isToday ? " today" : ""}`;
+        div.innerHTML = `<i>${done ? "✓" : i}</i><span>D${i}</span>`;
+        grid.appendChild(div);
+      }
+
+      const pill = $("checkin-pill");
+      const btn = $("checkin-btn");
+      if (alreadyToday) {
+        pill.textContent = "Claimed";
+        pill.className = "pill done";
+        btn.disabled = true;
+        btn.textContent = `Checked In Today (Day ${streak || 1})`;
+      } else {
+        pill.textContent = "+0.5 Token";
+        pill.className = "pill";
+        btn.disabled = false;
+        const nextDay = (streak % 7) + 1;
+        btn.textContent = `Claim Daily Check-In · Day ${nextDay} (+0.5 Token)`;
+      }
+    }
+
+    const pending = {};
+    function renderSocial() {
+      const container = $("social-tasks-container");
+      container.innerHTML = "";
+      SOCIAL_META.forEach((item) => {
+        const done = Boolean(state.socialDone && state.socialDone[item.id]);
+        const row = document.createElement("div");
+        row.className = "social-row";
+        row.innerHTML = `
+          <div class="social-brand">
+            <div class="social-logo" style="background:${item.bg}">
+              <svg viewBox="0 0 24 24">${item.svg}</svg>
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:0.9rem">${item.label}</div>
+              <div style="font-size:0.75rem;color:var(--mute)">${done ? "Completed · +1 Token" : "Visit, wait 10s, verify · +1 Token"}</div>
+            </div>
+          </div>
+          <button class="btn btn-sm ${done ? "btn-ok" : ""}" data-social="${item.id}" ${done || pending[item.id] > 0 ? "disabled" : ""} type="button">
+            ${done ? "✓ Done" : pending[item.id] > 0 ? pending[item.id] + "s" : pending[item.id] === 0 ? "Verify" : item.id === "telegram" ? "Join" : item.id === "youtube" ? "Visit" : "Open"}
+          </button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function renderProfile() {
+      $("prof-name").textContent = state.name || "AMAN Explorer";
+      $("prof-email").textContent = state.email || "-";
+      $("display-name-input").value = state.name || "";
+      $("ref-code-input").value = state.refCode || "";
+      const url = new URL(location.href);
+      url.searchParams.set("ref", state.refCode || "");
+      $("ref-link-input").value = url.toString();
+      $("apply-ref-input").disabled = Boolean(state.appliedReferral);
+      $("apply-ref-btn").disabled = Boolean(state.appliedReferral);
+      if (state.appliedReferral) $("apply-ref-input").value = state.appliedReferral;
+      else if (pendingRefCode) $("apply-ref-input").value = pendingRefCode;
+    }
+
+    function renderAll() {
+      renderMining();
+      renderCheckin();
+      renderSocial();
+      renderProfile();
+    }
+
+    // 4-tab navigation
+    document.querySelectorAll("nav button[data-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.nav;
+        document.querySelectorAll("main > section").forEach((sec) => {
+          sec.hidden = sec.id !== target;
+        });
+        document.querySelectorAll("nav button[data-nav]").forEach((b) => {
+          b.setAttribute("aria-selected", String(b === btn));
+        });
+      });
+    });
+
+    // Lucky Gift Box Modal
+    function openGiftBoxModal() {
+      $("gift-stage").classList.remove("gift-open");
+      $("gift-stage").querySelectorAll(".confetti-piece").forEach((n) => n.remove());
+      $("claim-gift-btn").disabled = state.giftClaimed;
+      $("claim-gift-btn").textContent = state.giftClaimed ? "Already Claimed ✓" : "Open & Claim +10 Tokens";
+      $("gift-overlay").hidden = false;
+    }
+
+    function spawnConfetti() {
+      const stage = $("gift-stage");
+      const colors = ["#fbbf24", "#22d3ee", "#f43f5e", "#a78bfa", "#22c55e", "#fb7185"];
+      for (let i = 0; i < 28; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.3;
+        const dist = 65 + Math.random() * 85;
+        piece.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        piece.style.setProperty("--dy", `${Math.sin(angle) * dist - 20}px`);
+        piece.style.setProperty("--rot", `${Math.floor(-240 + Math.random() * 480)}deg`);
+        piece.style.setProperty("--col", colors[i % colors.length]);
+        piece.style.setProperty("--sz", `${7 + Math.floor(Math.random() * 7)}px`);
+        piece.style.setProperty("--h", `${10 + Math.floor(Math.random() * 10)}px`);
+        stage.appendChild(piece);
+      }
+    }
+
+    $("btn-gift").addEventListener("click", openGiftBoxModal);
+    $("claim-gift-btn").addEventListener("click", () => {
+      if (state.giftClaimed) {
+        $("gift-overlay").hidden = true;
+        return;
+      }
+      $("claim-gift-btn").disabled = true;
+      act("gift").then((ok) => {
+        if (!ok) { $("claim-gift-btn").disabled = false; return; }
+        $("gift-stage").classList.add("gift-open");
+        spawnConfetti();
+        showToast("Lucky Gift Box claimed: +10 Tokens!");
+        setTimeout(() => { $("gift-overlay").hidden = true; }, 1350);
+      });
+    });
+
+    // Mining
+    async function startMining() {
+      if (state.lastMineAt && Date.now() - state.lastMineAt < MINE_MS) return;
+      const isFirstMine = !state.giftClaimed && (state.cycles || 0) === 0;
+      if (!(await act("mine"))) return;
+      showToast("Mining started! +2 Tokens credited.");
+      if (isFirstMine) openGiftBoxModal();
+    }
+
+    $("orb-mine-btn").addEventListener("click", startMining);
+    $("mine-tab-btn").addEventListener("click", startMining);
+
+    // Anti-scam tips
+    $("scam-tip-text").textContent = ANTI_SCAM_TIPS[0];
+    $("next-tip-btn").addEventListener("click", () => {
+      tipIndex = (tipIndex + 1) % ANTI_SCAM_TIPS.length;
+      $("scam-tip-text").textContent = ANTI_SCAM_TIPS[tipIndex];
+    });
+
+    // Daily Check-In (+0.5 Token)
+    $("checkin-btn").addEventListener("click", async () => {
+      if (state.lastCheckinDay === dayKey()) return;
+      if (await act("checkin")) showToast(`Day ${state.checkinStreak} check-in complete: +0.5 Token!`);
+    });
+
+    // Watch Ad (+1 Token) — 30s countdown + auto-claim at 0s
+    let adInterval = null;
+    let adActive = false;
+
+    function stopAdTimer() {
+      clearInterval(adInterval);
+      adInterval = null;
+      adActive = false;
+    }
+
+    $("watch-ad-btn").addEventListener("click", () => {
+      if (adActive) return;
+      stopAdTimer();
+      adActive = true;
+
+      const durationSec = 30;
+      const startedAt = Date.now();
+      let claimed = false;
+
+      $("ad-blur-overlay").hidden = false;
+      $("ad-close-btn").hidden = true;
+      $("ad-timer-val").textContent = `${durationSec}s`;
+      $("ad-bar-fill").style.width = "100%";
+      $("ad-status-note").textContent = "Ad tab opened. Wait 30 seconds for auto-claim.";
+
+      try { window.open(AD_SMART_LINK, "_blank", "noopener,noreferrer"); } catch {}
+
+      const tick = () => {
+        if (!adActive || claimed) return;
+        const elapsedSec = Math.floor((Date.now() - startedAt) / 1000);
+        const left = Math.max(0, durationSec - elapsedSec);
+        $("ad-timer-val").textContent = `${left}s`;
+        $("ad-bar-fill").style.width = `${(left / durationSec) * 100}%`;
+
+        if (left <= 0) {
+          claimed = true;
+          stopAdTimer();
+          $("ad-status-note").textContent = "30 seconds complete! Claiming +1 Token…";
+          act("ad").then((ok) => { if (ok) showToast("30s complete! +1 Token auto-claimed."); });
+          setTimeout(() => { $("ad-blur-overlay").hidden = true; }, 600);
+        }
+      };
+
+      tick();
+      adInterval = setInterval(tick, 250);
+    });
+
+    $("ad-close-btn").addEventListener("click", () => {
+      stopAdTimer();
+      $("ad-blur-overlay").hidden = true;
+    });
+
+    // Social: visit -> 10s -> verify -> username
+    let askId = null;
+    let goId = null;
+    $("social-tasks-container").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-social]");
+      if (!btn || btn.disabled) return;
+      const id = btn.dataset.social;
+      if (pending[id] === 0) {
+        askId = id;
+        $("user-input").value = "";
+        $("user-overlay").hidden = false;
+        return;
+      }
+      goId = id;
+      $("join-overlay").hidden = false;
+    });
+    $("join-cancel").addEventListener("click", () => { $("join-overlay").hidden = true; });
+    $("join-ok").addEventListener("click", () => {
+      const id = goId;
+      $("join-overlay").hidden = true;
+      if (!id || pending[id] !== undefined) return;
+      try { window.open(SOCIAL_LINKS[id], "_blank", "noopener,noreferrer"); } catch {}
+      const end = Date.now() + 10000;
+      pending[id] = 10;
+      renderSocial();
+      const timer = setInterval(() => {
+        pending[id] = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+        renderSocial();
+        if (!pending[id]) clearInterval(timer);
+      }, 500);
+    });
+    $("user-cancel").addEventListener("click", () => { $("user-overlay").hidden = true; });
+    $("user-ok").addEventListener("click", () => {
+      const name = $("user-input").value.trim();
+      if (name.replace("@", "").length < 3) { showToast("Enter your username."); return; }
+      if (!askId || (state.socialDone || {})[askId]) return;
+      const id = askId;
+      $("user-overlay").hidden = true;
+      act("social", { id, name }).then((ok) => {
+        if (!ok) return;
+        delete pending[id];
+        renderSocial();
+        showToast("Username saved: +1 Token!");
+      });
+    });
+
+    // Greetings
+    let greetStep = 0;
+    function greet() {
+      const hr = new Date().getHours();
+      const time = hr >= 5 && hr < 12 ? "☀️ Good Morning!" : hr >= 12 && hr < 17 ? "🌤️ Good Afternoon!" : hr >= 17 && hr < 21 ? "🌆 Good Evening!" : "🌙 Good Night!";
+      const list = ["👋 Welcome to AMAN Token", time, "🛡️ Stay alert, stay safe"];
+      document.querySelectorAll(".greet").forEach((el) => { el.textContent = list[greetStep % list.length]; });
+      greetStep++;
+    }
+    greet();
+    setInterval(greet, 4000);
+
+    // Profile & Referrals
+    $("save-name-btn").addEventListener("click", () => {
+      const name = $("display-name-input").value.trim();
+      if (!name) return;
+      act("name", { name }).then((ok) => { if (ok) showToast("Display name saved."); });
+    });
+
+    function copyInviteLink() {
+      const link = $("ref-link-input").value;
+      try {
+        navigator.clipboard?.writeText(link);
+        showToast("Invite link copied!");
+      } catch {
+        showToast(link);
+      }
+    }
+    $("copy-ref-btn").addEventListener("click", copyInviteLink);
+    $("btn-share").addEventListener("click", copyInviteLink);
+
+    $("apply-ref-btn").addEventListener("click", () => {
+      const code = $("apply-ref-input").value.trim().toUpperCase();
+      if (!code || code === state.refCode) {
+        showToast("Enter a valid friend referral code.");
+        return;
+      }
+      if (state.appliedReferral) return;
+      act("applyRef", { code }).then((ok) => {
+        showToast(ok ? "Referral applied! +5 Tokens credited." : "Invalid referral code.");
+      });
+    });
+
+    // Auth UI (Sign In / Sign Up)
+    function setAuthMode(mode) {
+      authMode = mode;
+      $("auth-tab-login").classList.toggle("active", mode === "login");
+      $("auth-tab-signup").classList.toggle("active", mode === "signup");
+      $("auth-name-wrap").hidden = mode !== "signup";
+      $("auth-submit-btn").textContent = mode === "signup" ? "Create Gmail Account" : "Sign In";
+      $("auth-error").textContent = "";
+    }
+    $("auth-tab-login").addEventListener("click", () => setAuthMode("login"));
+    $("auth-tab-signup").addEventListener("click", () => setAuthMode("signup"));
+
+    const inviteRefParam = new URLSearchParams(location.search).get("ref");
+    if (inviteRefParam && inviteRefParam.trim()) {
+      pendingRefCode = inviteRefParam.trim().toUpperCase();
+      setAuthMode("signup");
+    }
+
+    setInterval(renderMining, 1000);
+    renderAll();
+
+    // Expose helpers for Firebase module
+    window.__AMAN_APP__ = {
+      setAuthMode,
+      showToast,
+      getPendingRefCode: () => pendingRefCode,
+      activateUserSession(user, data) {
+        currentUid = user.uid;
+        state = { ...defaultState(), ...data, email: user.email || data.email || "" };
+        renderAll();
+      },
+      clearUserSession() {
+        currentUid = "";
+        state = defaultState();
+        renderAll();
+      }
+    };
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, getDocs, collection, query, where,
+      runTransaction, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseApp = initializeApp({
+      apiKey: "AIzaSyCBQdhOaJOI_HSHZpWcKy-dHxZycO7mDJQ",
+      authDomain: "aman-token.firebaseapp.com",
+      projectId: "aman-token",
+      appId: "1:1016188941784:web:57aaa869ac8c176a126ead"
+    });
+    const auth = getAuth(firebaseApp);
+
+    const $ = (id) => document.getElementById(id);
+    const app = window.__AMAN_APP__;
+    const db = getFirestore(firebaseApp);
+    const userRef = (uid) => doc(db, "users", uid);
+    const codeRef = (code) => doc(db, "refCodes", code);
+    const HOUR = 60 * 60 * 1000;
+    const millis = (t) => (t && t.toMillis ? t.toMillis() : 0);
+    const view = (d) => ({ ...d, lastMineAt: millis(d.mineAt) || d.lastMineAt || 0 });
+    const newCode = (seed) =>
+      (seed.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 5) || "AMAN") +
+      Math.floor(1000 + Math.random() * 9000);
+    const dayNo = () => Math.floor((Date.now() + 5 * HOUR) / (24 * HOUR));
+
+    function changes(type, d, x) {
+      const tokens = Number(d.tokens || 0);
+      const add = (n) => tokens + n;
+      if (type === "mine") {
+        return { tokens: add(2), cycles: (d.cycles || 0) + 1, mineAt: serverTimestamp() };
+      }
+      if (type === "gift") return d.giftClaimed ? null : { tokens: add(10), giftClaimed: true };
+      if (type === "checkin") {
+        const today = dayNo();
+        if (d.lastCheckinDay === String(today)) return null;
+        const streak = d.lastCheckinDay === String(today - 1) ? ((d.checkinStreak || 0) % 7) + 1 : 1;
+        return { tokens: add(0.5), checkinStreak: streak, lastCheckinDay: String(today), checkinAt: serverTimestamp() };
+      }
+      if (type === "ad") {
+        const fresh = !d.adStart || Date.now() - millis(d.adStart) >= HOUR;
+        return {
+          tokens: add(1),
+          adStart: fresh ? serverTimestamp() : d.adStart,
+          adCount: fresh ? 1 : (d.adCount || 0) + 1,
+          adAt: serverTimestamp()
+        };
+      }
+      if (type === "social") {
+        if ((d.socialDone || {})[x.id]) return null;
+        return {
+          tokens: add(1),
+          socialDone: { ...(d.socialDone || {}), [x.id]: true },
+          socialNames: { ...(d.socialNames || {}), [x.id]: x.name }
+        };
+      }
+      if (type === "name") return { name: x.name };
+      return null;
+    }
+
+    window.__AMAN_ACT__ = async (uid, type, extra = {}) => {
+      await runTransaction(db, async (tx) => {
+        const d = (await tx.get(userRef(uid))).data();
+        if (!d) throw new Error("no-profile");
+        if (type === "applyRef") {
+          const owner = (await tx.get(codeRef(extra.code))).data();
+          if (!owner || owner.uid === uid || d.appliedReferral) throw new Error("bad-code");
+          tx.set(doc(db, "referrals", uid), { code: extra.code, referrer: owner.uid, claimed: false });
+          tx.update(userRef(uid), {
+            appliedReferral: extra.code,
+            referrals: (d.referrals || 0) + 1,
+            tokens: Number(d.tokens || 0) + 5,
+            updatedAt: serverTimestamp()
+          });
+          return;
+        }
+        const patch = changes(type, d, extra);
+        if (patch) tx.update(userRef(uid), { ...patch, updatedAt: serverTimestamp() });
+      });
+      return view((await getDoc(userRef(uid))).data());
+    };
+
+    // Referrer collects +5 for each friend who used their code
+    async function claimReferrals(uid) {
+      const found = await getDocs(query(collection(db, "referrals"), where("referrer", "==", uid), where("claimed", "==", false)));
+      for (const item of found.docs) {
+        await runTransaction(db, async (tx) => {
+          const d = (await tx.get(userRef(uid))).data();
+          const r = (await tx.get(item.ref)).data();
+          if (!r || r.claimed) return;
+          tx.update(item.ref, { claimed: true });
+          tx.update(userRef(uid), {
+            claimRef: item.id,
+            referrals: (d.referrals || 0) + 1,
+            tokens: Number(d.tokens || 0) + 5,
+            updatedAt: serverTimestamp()
+          });
+        });
+      }
+    }
+
+    async function openSession(user) {
+      const seed = user.email || user.uid;
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(userRef(user.uid));
+        let code = snap.exists() ? snap.data().refCode : "";
+        if (!code) {
+          code = newCode(seed);
+          while ((await tx.get(codeRef(code))).exists()) code = newCode(seed);
+        }
+        const owner = await tx.get(codeRef(code));
+        if (!snap.exists()) {
+          tx.set(userRef(user.uid), {
+            uid: user.uid, email: user.email || "",
+            name: user.displayName || seed.split("@")[0],
+            refCode: code, tokens: 0, cycles: 0, referrals: 0, appliedReferral: "",
+            giftClaimed: false, checkinStreak: 0, lastCheckinDay: "",
+            socialDone: {}, socialNames: {}, updatedAt: serverTimestamp()
+          });
+        } else if (!snap.data().refCode) {
+          tx.update(userRef(user.uid), { refCode: code, updatedAt: serverTimestamp() });
+        }
+        if (!owner.exists()) tx.set(codeRef(code), { uid: user.uid });
+      });
+      const invite = app.getPendingRefCode();
+      const data = (await getDoc(userRef(user.uid))).data();
+      if (invite && !data.appliedReferral && invite !== data.refCode) {
+        try { await window.__AMAN_ACT__(user.uid, "applyRef", { code: invite }); }
+        catch (e) { console.warn("Invite code not applied:", e); }
+      }
+      try { await claimReferrals(user.uid); } catch (e) { console.warn("Referral claim skipped:", e); }
+      app.activateUserSession(user, view((await getDoc(userRef(user.uid))).data()));
+    }
+
+    const overlay = $("auth-overlay");
+    overlay.style.background = "#070913";
+    overlay.hidden = false;
+
+    let known = false;
+    try { known = !!localStorage.getItem("aman_has_account"); } catch {}
+    if (!app.getPendingRefCode()) {
+      app.setAuthMode(known ? "login" : "signup");
+    }
+
+    const form = $("auth-form");
+    let busy = false;
+    let signingUp = false;
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (busy) return;
+
+      const email = $("auth-email").value.trim().toLowerCase();
+      const pass = $("auth-pass").value;
+      const mode = $("auth-tab-signup").classList.contains("active") ? "signup" : "login";
+
+      if (!email.endsWith("@gmail.com")) {
+        $("auth-error").textContent = "Please use a valid @gmail.com address.";
+        return;
+      }
+
+      busy = true;
+      $("auth-submit-btn").disabled = true;
+      $("auth-error").textContent = "Please wait...";
+
+      try {
+        if (mode === "signup") {
+          signingUp = true;
+          const displayName = $("auth-name").value.trim() || email.split("@")[0];
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await updateProfile(cred.user, { displayName });
+          try { localStorage.setItem("aman_has_account", "1"); } catch {}
+          await openSession(cred.user);
+          $("auth-error").textContent = "";
+          overlay.hidden = true;
+          app.showToast("Account created! Starting from 0 tokens.");
+          signingUp = false;
+        } else {
+          try { localStorage.removeItem("aman_last"); } catch {}
+          const cred = await signInWithEmailAndPassword(auth, email, pass);
+          try { localStorage.setItem("aman_has_account", "1"); } catch {}
+          await openSession(cred.user);
+          $("auth-error").textContent = "";
+          overlay.hidden = true;
+          app.showToast("Signed in.");
+        }
+      } catch (err) {
+        signingUp = false;
+        $("auth-error").textContent =
+          err?.code === "auth/email-already-in-use"
+            ? "This Gmail already has an account. Please sign in."
+            : "Failed: " + (err?.code || err?.message || "auth_error");
+      } finally {
+        busy = false;
+        $("auth-submit-btn").disabled = false;
+      }
+    });
+
+    const IDLE = 4 * 60 * 60 * 1000;
+    function lastSeen() { try { return Number(localStorage.getItem("aman_last")) || 0; } catch { return 0; } }
+    function seen() { try { localStorage.setItem("aman_last", String(Date.now())); } catch {} }
+    function expired() { const t = lastSeen(); return t > 0 && Date.now() - t > IDLE; }
+
+    function check() {
+      if (!auth.currentUser || signingUp) return;
+      if (expired()) {
+        app.setAuthMode("login");
+        signOut(auth);
+      } else if (!document.hidden) {
+        seen();
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (auth.currentUser && !expired()) seen();
+      } else {
+        check();
+      }
+    });
+    setInterval(check, 60000);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (signingUp) return;
+      if (user && expired()) {
+        app.setAuthMode("login");
+        signOut(auth);
+        return;
+      }
+      if (user) {
+        seen();
+        try {
+          await openSession(user);
+          overlay.hidden = true;
+        } catch (e) {
+          console.warn(e);
+          $("auth-error").textContent = "Could not load account. Check internet and reopen.";
+        }
+      } else {
+        app.clearUserSession();
+        overlay.hidden = false;
+      }
+    });
+
+    $("sign-out-btn").addEventListener("click", async () => {
+      await signOut(auth);
+      app.setAuthMode("login");
+      overlay.hidden = false;
+    });
+  </script>
+
+  <script>
+    (function () {
+      const MAX = 10, HOUR = 60 * 60 * 1000, btn = document.getElementById("watch-ad-btn");
+      function read() {
+        try { const d = JSON.parse(localStorage.getItem("aman_ads_hour")); if (d && Date.now() - d.start < HOUR) return d; } catch {}
+        return { start: Date.now(), n: 0 };
+      }
+      function draw() {
+        const d = read(), full = d.n >= MAX;
+        btn.disabled = full;
+        btn.style.filter = full ? "blur(2px) grayscale(1)" : "none";
+        btn.textContent = full ? "Wait " + Math.ceil((d.start + HOUR - Date.now()) / 60000) + " min" : "Watch Ad (" + d.n + "/10 this hour)";
+      }
+      btn.addEventListener("click", (e) => {
+        const d = read();
+        if (d.n >= MAX) { e.stopImmediatePropagation(); return; }
+        d.n++;
+        try { localStorage.setItem("aman_ads_hour", JSON.stringify(d)); } catch {}
+        setTimeout(draw, 0);
+      }, true);
+      draw();
+      setInterval(draw, 5000);
+    })();
+  </script>
+  <script>
+    (function () {
+      const box = document.getElementById("help-overlay");
+      document.getElementById("btn-help").addEventListener("click", () => { box.hidden = false; });
+      document.getElementById("help-close").addEventListener("click", () => { box.hidden = true; });
+      const form = document.getElementById("help-form"), msg = document.getElementById("help-msg"),
+        send = document.getElementById("help-send"), status = document.getElementById("help-status");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = msg.value.trim();
+        if (!text) return;
+        const last = Number(sessionStorage.getItem("aman_help_at") || 0);
+        if (Date.now() - last < 60000) { status.textContent = "Please wait a minute before sending again."; return; }
+        send.disabled = true; status.textContent = "Sending...";
+        try {
+          const res = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              access_key: "ef7a6029-3eca-4aae-8664-f10beb661d04",
+              subject: "AMAN app support message",
+              from_name: "AMAN Network App",
+              name: state.name || "AMAN user",
+              email: state.email,
+              message: text,
+              botcheck: document.getElementById("help-bot").checked
+            })
+          });
+          const out = await res.json();
+          if (!out.success) throw new Error(out.message || "failed");
+          sessionStorage.setItem("aman_help_at", String(Date.now()));
+          msg.value = "";
+          status.textContent = "✅ Message sent. We will reply to your email.";
+        } catch {
+          status.textContent = "❌ Not sent. Check your internet and try again, or email us.";
+        }
+        send.disabled = false;
+      });
+    })();
+  </script>
+</body>
+</html>
