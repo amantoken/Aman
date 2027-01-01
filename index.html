@@ -615,6 +615,7 @@
       <div class="hdr-actions">
         <button class="icon-btn" id="btn-gift" type="button" title="Lucky Gift Box">🎁</button>
         <button class="icon-btn" id="btn-share" type="button" title="Share invite link">🔗</button>
+        <button class="icon-btn" id="btn-help" type="button" title="Help" aria-label="Help">❓</button>
       </div>
     </header>
 
@@ -811,6 +812,7 @@
           <input id="auth-pass" type="password" required minlength="6" placeholder="Min. 6 characters" />
         </div>
         <button class="btn" id="auth-submit-btn" type="submit">Continue</button>
+        <div style="font-size:0.8rem;margin-top:10px;text-align:center">Need help? <a href="mailto:amannetwork.support@gmail.com" style="color:#38bdf8">amannetwork.support@gmail.com</a></div>
       </form>
       <div id="auth-error" style="color:#f87171;font-size:0.82rem;margin-top:10px;min-height:1.1em"></div>
     </div>
@@ -842,6 +844,23 @@
       <div class="ad-bar"><i id="ad-bar-fill" style="width:100%"></i></div>
       <div id="ad-status-note" style="font-size:0.8rem;color:var(--mute)">Live countdown running… Auto-claim at 0s.</div>
       <button class="btn btn-danger" id="ad-close-btn" type="button" style="margin-top:12px" hidden>Close</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="help-overlay" hidden style="z-index:200">
+    <div class="modal" style="max-height:85vh;overflow-y:auto;text-align:left">
+      <h2 style="margin:0 0 6px;font-size:1.3rem">Help &amp; Support</h2>
+      <details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">I can't sign in</summary><div style="font-size:0.85rem;color:var(--mute);margin-top:4px">Use your Gmail address and the same password you signed up with. Check your internet connection.</div></details><details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">When can I mine again?</summary><div style="font-size:0.85rem;color:var(--mute);margin-top:4px">Mining is available every 6 hours.</div></details><details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">How does the daily check-in work?</summary><div style="font-size:0.85rem;color:var(--mute);margin-top:4px">You can claim it once a day.</div></details><details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">What is the ad limit?</summary><div style="font-size:0.85rem;color:var(--mute);margin-top:4px">10 ads per hour.</div></details><details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">Referral bonus not showing?</summary><div style="font-size:0.85rem;color:var(--mute);margin-top:4px">Your friend must enter your code. Then close and reopen the app to receive your bonus.</div></details><details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">Are AMT points money?</summary><div style="font-size:0.85rem;color:var(--mute);margin-top:4px">No. They are in-app reward points with no guaranteed monetary value.</div></details>
+      <form id="help-form" style="margin-top:14px">
+        <label for="help-msg" style="font-weight:700;font-size:0.9rem">Write your question or idea</label>
+        <textarea id="help-msg" rows="4" maxlength="1500" required placeholder="Type your message here..." style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid #334155;background:#0b1020;color:#fff;font:inherit;resize:vertical"></textarea>
+        <input type="checkbox" id="help-bot" tabindex="-1" autocomplete="off" style="display:none">
+        <button class="btn" id="help-send" type="submit" style="margin-top:8px">Send Message</button>
+        <div id="help-status" role="status" style="font-size:0.85rem;margin-top:8px"></div>
+      </form>
+      <div style="font-size:0.75rem;color:var(--mute);margin-top:6px">We reply to your sign-in email. Or write to <a href="mailto:amannetwork.support@gmail.com" style="color:#38bdf8">amannetwork.support@gmail.com</a></div>
+      <div style="font-size:0.8rem;color:#fde68a;margin-top:10px">⚠️ We will never ask for your password or OTP. Do not write them here.</div>
+      <button class="btn btn-sec" id="help-close" type="button" style="margin-top:10px">Close</button>
     </div>
   </div>
 
@@ -1647,6 +1666,46 @@
       }, true);
       draw();
       setInterval(draw, 5000);
+    })();
+  </script>
+  <script>
+    (function () {
+      const box = document.getElementById("help-overlay");
+      document.getElementById("btn-help").addEventListener("click", () => { box.hidden = false; });
+      document.getElementById("help-close").addEventListener("click", () => { box.hidden = true; });
+      const form = document.getElementById("help-form"), msg = document.getElementById("help-msg"),
+        send = document.getElementById("help-send"), status = document.getElementById("help-status");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = msg.value.trim();
+        if (!text) return;
+        const last = Number(sessionStorage.getItem("aman_help_at") || 0);
+        if (Date.now() - last < 60000) { status.textContent = "Please wait a minute before sending again."; return; }
+        send.disabled = true; status.textContent = "Sending...";
+        try {
+          const res = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              access_key: "ef7a6029-3eca-4aae-8664-f10beb661d04",
+              subject: "AMAN app support message",
+              from_name: "AMAN Network App",
+              name: state.name || "AMAN user",
+              email: state.email,
+              message: text,
+              botcheck: document.getElementById("help-bot").checked
+            })
+          });
+          const out = await res.json();
+          if (!out.success) throw new Error(out.message || "failed");
+          sessionStorage.setItem("aman_help_at", String(Date.now()));
+          msg.value = "";
+          status.textContent = "✅ Message sent. We will reply to your email.";
+        } catch {
+          status.textContent = "❌ Not sent. Check your internet and try again, or email us.";
+        }
+        send.disabled = false;
+      });
     })();
   </script>
 </body>
